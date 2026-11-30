@@ -1,0 +1,22 @@
+# Mantiene al día las actions de los workflows. Solo `github-actions`: las
+# dependencias de npm las sube Next con sus propias migraciones, y un PR por
+# paquete sería ruido.
+#
+# El `prefix`/`include: scope` no es cosmético: el check `pr-title` exige
+# Conventional Commits, y sin esto los PRs de Dependabot nacen fallando.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    target-branch: develop
+    commit-message:
+      prefix: ci
+      include: scope
+    # Todas las actions en un solo PR: subirlas de a una no aporta nada y
+    # multiplica los runs.
+    groups:
+      actions:
+        patterns: ["*"]
