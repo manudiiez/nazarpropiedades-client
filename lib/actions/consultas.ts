@@ -1,8 +1,12 @@
 "use server";
 
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { getConfig } from "@/lib/config";
 import { createInquiry } from "@/lib/data/queries";
+import { ipDesdeForwardedFor } from "@/lib/forms/client-ip";
 import {
+  destinoDeConfirmacion,
   errorAEstado,
   parsearConsulta,
   valoresEnviados,
@@ -26,19 +30,13 @@ import {
 //
 // `headers()` se lee acá, fuera de cualquier scope con `use cache`: adentro
 // falla con next-request-in-use-cache.
+//
+// Se manda UNA sola IP, no la cadena que nos llegó: la API toma la última
+// entrada no confiable de lo que recibe, así que reenviar la cadena completa
+// le haría elegir mal si nuestra infra agrega saltos.
 async function ipDelVisitante(): Promise<string | null> {
   const lista = await headers();
-
-  // El primer valor de X-Forwarded-For es el cliente original; el resto son
-  // los proxies intermedios.
-  const forwarded = lista.get("x-forwarded-for");
-  if (forwarded !== null && forwarded.trim() !== "") {
-    const primera = forwarded.split(",")[0]?.trim();
-    if (primera !== undefined && primera !== "") return primera;
-  }
-
-  const real = lista.get("x-real-ip");
-  return real !== null && real.trim() !== "" ? real.trim() : null;
+  return ipDesdeForwardedFor(lista.get("x-forwarded-for"), getConfig().trustedProxyHops);
 }
 
 export async function enviarConsulta(
@@ -51,7 +49,16 @@ export async function enviarConsulta(
 
   const resultado = await createInquiry(consulta, ip === null ? undefined : { clientIp: ip });
 
-  return resultado.ok
-    ? { estado: "enviada", id: resultado.data.id }
-    : errorAEstado(resultado.failure, valores);
+  if (!resultado.ok) return errorAEstado(resultado.failure, valores);
+
+  // POST → 303 → GET con `?consulta=enviada`. Es lo que hace que la
+  // confirmación se vea también sin JavaScript (ver el comentario en
+  // lib/forms/consulta.ts) y que recargar no reenvíe la consulta.
+  //
+  // Si el formulario no mandó un destino válido se devuelve el estado, que es
+  // lo que el camino con JavaScript sabe renderizar.
+  const destino = destinoDeConfirmacion(formData);
+  if (destino !== null) redirect(destino);
+
+  return { estado: "enviada", id: resultado.data.id };
 }
