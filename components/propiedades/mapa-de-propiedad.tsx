@@ -32,7 +32,7 @@ export function MapaDePropiedad({ listing }: { listing: Listing }) {
     const radio = map.range === null ? null : `${formatearEntero(map.range)} m`;
     return (
       <section className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">Ubicación aproximada</h2>
+        <h2 className="text-lead font-medium">Ubicación aproximada</h2>
         <p>
           {zona === ""
             ? "La propiedad se muestra por zona, sin la dirección exacta."
@@ -47,7 +47,7 @@ export function MapaDePropiedad({ listing }: { listing: Listing }) {
 
   return (
     <section className="flex flex-col gap-1">
-      <h2 className="text-lg font-semibold">Ubicación</h2>
+      <h2 className="text-lead font-medium">Ubicación</h2>
       <p>{location.fullAddress}</p>
       <p>
         <a

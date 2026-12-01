@@ -170,7 +170,7 @@ async function Ficha({
   const ubicacion = textoDeUbicacion(listing.location);
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-narrow flex-col gap-6 px-4 py-8">
       {/* Los datos estructurados, para que Google entienda qué es esta página
           en vez de deducirlo del texto. `jsonLdAHtml` escapa el "<": la
           descripción la escribe el CRM y un "</script>" ahí adentro cerraría
@@ -181,13 +181,13 @@ async function Ficha({
       />
 
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{titulo}</h1>
+        <h1 className="text-title-lg font-medium">{titulo}</h1>
         <p>
           {listing.propertyTypeLabel} en {listing.conditionLabel.toLowerCase()}
         </p>
         {ubicacion === "" ? null : <p>{ubicacion}</p>}
         <p>{listing.location.fullAddress}</p>
-        <p className="text-sm">
+        <p className="text-small">
           <time dateTime={listing.createdAt.toISOString()}>
             {formatearPublicacion(listing.createdAt, ahora)}
           </time>
@@ -197,10 +197,10 @@ async function Ficha({
       <Galeria photos={listing.photos} titulo={titulo} />
 
       <section className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">Precio</h2>
+        <h2 className="text-lead font-medium">Precio</h2>
         {/* "por mes" cuando es alquiler: mostrar un alquiler como precio total
             es un error de lectura caro. */}
-        <p className="text-xl font-semibold">
+        <p className="text-title-sm font-medium">
           {formatearPrecioPorMes(listing.price, listing.condition)}
         </p>
         {expensas === null ? null : <p>{expensas}</p>}
@@ -210,7 +210,7 @@ async function Ficha({
           el título compuesto y los atributos ya dicen qué es la propiedad. */}
       {listing.description === null || listing.description.trim() === "" ? null : (
         <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">Descripción</h2>
+          <h2 className="text-lead font-medium">Descripción</h2>
           {/* La descripción viene del CRM con saltos de línea, no con HTML:
               `whitespace-pre-line` los respeta sin interpretar etiquetas. */}
           <p className="whitespace-pre-line">{listing.description}</p>
@@ -284,7 +284,7 @@ async function Relacionadas({ id, ahora }: { id: number; ahora: Date }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Propiedades parecidas</h2>
+      <h2 className="text-lead font-medium">Propiedades parecidas</h2>
       <ListadoDePropiedades listings={relacionadas} ahora={ahora} />
     </section>
   );

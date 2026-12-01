@@ -29,18 +29,18 @@ export function BloqueDeAtributos({
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">{titulo}</h2>
+      <h2 className="text-lead font-medium">{titulo}</h2>
       {secciones.map((seccion) => (
         <div key={seccion.section ?? "sin-seccion"} className="flex flex-col gap-1">
-          <h3 className="text-sm font-semibold">{seccion.etiqueta}</h3>
+          <h3 className="text-small font-medium">{seccion.etiqueta}</h3>
           {/* `<dl>` y no `<ul>`: son pares nombre/valor, y así un lector de
               pantalla anuncia "Dormitorios, 3" en vez de leer dos listas
               paralelas. */}
-          <dl className="grid gap-x-4 sm:grid-cols-2">
+          <dl className="grid gap-x-4 md:grid-cols-2">
             {seccion.formateados.map((atributo) => (
               <div key={atributo.etiqueta} className="flex gap-2">
                 <dt>{atributo.etiqueta}:</dt>
-                <dd className="font-semibold">{atributo.valor}</dd>
+                <dd className="font-medium">{atributo.valor}</dd>
               </div>
             ))}
           </dl>

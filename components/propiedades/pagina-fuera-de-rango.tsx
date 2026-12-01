@@ -16,7 +16,7 @@ export function PaginaFueraDeRango({
 }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold">Esa página no existe</h2>
+      <h2 className="text-lead font-medium">Esa página no existe</h2>
       <p>
         {totalPages === 1
           ? "Esta búsqueda tiene una sola página de resultados."

@@ -15,7 +15,7 @@ export default function NotFound() {
       acciones={
         // Cuando exista el listado (#32) va también un link a /propiedades: es
         // la salida útil para alguien que llegó desde un aviso viejo.
-        <Link href="/" className="rounded border px-4 py-2">
+        <Link href="/" className="border px-4 py-2">
           Ir al inicio
         </Link>
       }

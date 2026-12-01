@@ -70,7 +70,7 @@ export function Paginador({
           ) : (
             <li key={numero}>
               {numero === actual ? (
-                <span aria-current="page" className="border px-3 py-1 font-semibold">
+                <span aria-current="page" className="border px-3 py-1 font-medium">
                   {numero}
                 </span>
               ) : (
@@ -99,7 +99,7 @@ export function Paginador({
         </li>
       </ul>
 
-      <p className="text-sm">
+      <p className="text-small">
         Página {actual} de {totalPages}
       </p>
     </nav>
