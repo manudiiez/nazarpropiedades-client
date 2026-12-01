@@ -248,7 +248,7 @@ async function Ficha({
           propio Suspense para no retrasar la ficha, que es lo que el visitante
           vino a ver. */}
       <Suspense fallback={null}>
-        <Relacionadas id={listing.id} ahora={ahora} />
+        <Relacionadas id={listing.id} />
       </Suspense>
     </main>
   );
@@ -278,14 +278,14 @@ function Enlaces({ listing }: { listing: { videoUrl: string | null; tour360Url: 
   );
 }
 
-async function Relacionadas({ id, ahora }: { id: number; ahora: Date }) {
+async function Relacionadas({ id }: { id: number }) {
   const relacionadas = await getRelatedListings(id);
   if (relacionadas.length === 0) return null;
 
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lead font-medium">Propiedades parecidas</h2>
-      <ListadoDePropiedades listings={relacionadas} ahora={ahora} />
+      <ListadoDePropiedades listings={relacionadas} />
     </section>
   );
 }

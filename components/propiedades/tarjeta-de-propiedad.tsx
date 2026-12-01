@@ -2,106 +2,85 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ListingSummary } from "@/lib/domain";
 import {
-  formatearExpensas,
-  formatearPrecioPorMes,
-  formatearPublicacion,
+  partesDelPrecio,
   resumenDeKeyAttributes,
   textoDeUbicacion,
   tituloDePropiedad,
   urlDePropiedad,
 } from "@/lib/format";
 
-// Una propiedad en el listado. Server Component: no tiene estado ni
-// interacción, y todo el formateo ya está resuelto en lib/format.
+// Una propiedad en una grilla o carrusel: la home, el listado y las
+// relacionadas de la ficha usan esta misma tarjeta. Server Component: no tiene
+// estado y todo el formateo ya está resuelto en lib/format.
 //
-// Sin diseño a propósito (ver el issue #32): HTML semántico y nada más. La
-// jerarquía visual va cuando haya diseño.
+// Diseño: Claude Design, "Home 6b" (tarjeta de "Recién ingresadas"). Lo que el
+// diseño muestra y la API todavía no trae queda afuera, en vez de inventarlo:
+// - el corazón de favoritos (ver el TODO en `Encabezado`);
+// - "N fotos": el listado trae solo la portada, no la cantidad;
+// - las etiquetas "Reservada" / "Bajó de precio": no hay estado ni precio
+//   anterior en el contrato del listado.
+//
+// La tarjeta entera es un solo link: un único destino, un solo foco de teclado.
+//
+// `sizes` sigue a la grilla: 4 columnas en desktop, 2 en tablet y ~288px en el
+// carrusel mobile. Se usa la foto grande y NO `thumbnailUrl`: la miniatura mide
+// 400x300 y 400 no es un ancho permitido por Next (400 Bad Request).
+// El renglón de datos es una línea: con más de tres ("420 m² cubiertos",
+// "2 cocheras"…) se parte en una columna de 270px. El resto está en la ficha.
+const DATOS_EN_LA_TARJETA = 3;
 
-// Qué mostrar cuando la propiedad todavía no tiene foto. Pasa de verdad: el
-// worker de imágenes corre después de la carga, así que una propiedad recién
-// publicada puede ser válida y tener `coverPhoto: null`. La tarjeta tiene que
-// mostrar un hueco, no romperse.
-function SinFoto() {
-  return (
-    <div
-      className="flex aspect-[4/3] items-center justify-center border text-small"
-      // El texto es decorativo: lo importante del aviso ya está en el título y
-      // en los datos de la propiedad.
-      aria-hidden="true"
-    >
-      Sin foto
-    </div>
-  );
-}
+const SIZES = "(min-width: 1069px) 25vw, (min-width: 735px) 50vw, 288px";
 
-// `ahora` llega por prop y no se lee acá con `new Date()`: leer el reloj
-// durante el render rompe el prerender con `blocking-prerender-current-time`
-// (el valor cambia entre renders), Next descarta el intento y vuelve a
-// renderizar la ruta entera. Lo verificamos en el log. La página lee la hora
-// una vez, después de declarar que se renderiza por request, y la baja.
-export function TarjetaDePropiedad({
-  listing,
-  ahora,
-}: {
-  listing: ListingSummary;
-  ahora: Date;
-}) {
+export function TarjetaDePropiedad({ listing }: { listing: ListingSummary }) {
   const { location } = listing;
   // El mismo título y la misma URL canónica que usa la ficha: dos versiones
   // del título de la misma propiedad se desincronizan solas.
   const titulo = tituloDePropiedad(listing);
-  const precio = formatearPrecioPorMes(listing.price, listing.condition);
-  const expensas = formatearExpensas(listing.expenses);
+  const { precio, periodo } = partesDelPrecio(listing.price, listing.condition);
   const datos = resumenDeKeyAttributes(listing.keyAttributes);
-  const ubicacion = textoDeUbicacion(location);
+  // Una propiedad sin zona cargada no tiene ubicación del catálogo: queda la
+  // dirección que cargó el CRM.
+  const ubicacion = textoDeUbicacion(location) || location.fullAddress;
 
   return (
-    <article className="flex flex-col gap-2 border p-4">
-      <Link href={urlDePropiedad(listing)} className="flex flex-col gap-2">
-        {listing.coverPhoto === null ? (
-          <SinFoto />
-        ) : (
-          <Image
-            // Se usa la foto grande y NO `thumbnailUrl`: la miniatura mide
-            // 400x300 y 400 no es un ancho permitido por los `imageSizes` de
-            // Next, así que pedirla devuelve 400 Bad Request. Con `sizes`, Next
-            // elige un ancho de su lista y optimiza la grande.
-            src={listing.coverPhoto.url}
-            alt={`${titulo}${ubicacion === "" ? "" : ` en ${ubicacion}`}`}
-            width={768}
-            height={576}
-            sizes="(max-width: 640px) 100vw, 384px"
-            className="aspect-[4/3] w-full object-cover"
-          />
-        )}
-        <h3 className="font-medium">{titulo}</h3>
+    <article className="h-full bg-surface">
+      <Link href={urlDePropiedad(listing)} className="group flex h-full flex-col">
+        <div className="relative aspect-4/3 overflow-hidden bg-stone">
+          {listing.coverPhoto === null ? (
+            // El worker de imágenes corre después de la carga: una propiedad
+            // recién publicada puede no tener foto todavía. Queda el fondo.
+            <span className="absolute inset-0 flex items-center justify-center text-small text-ink-soft">
+              Fotos en preparación
+            </span>
+          ) : (
+            <Image
+              src={listing.coverPhoto.url}
+              alt={`${titulo}${ubicacion === "" ? "" : ` en ${ubicacion}`}`}
+              fill
+              sizes={SIZES}
+              className="object-cover transition-transform duration-500 group-hover:scale-103"
+            />
+          )}
+        </div>
+
+        <div className="flex flex-1 flex-col gap-1.25 px-4.5 pt-4.5 pb-5 lg:gap-1.5 lg:px-5.5 lg:pt-5.5 lg:pb-6">
+          <p className="flex items-baseline gap-1.5">
+            <span className="text-title font-medium tabular-nums lg:text-title-lg">{precio}</span>
+            {periodo === null ? null : <span className="text-ui text-muted">{periodo}</span>}
+          </p>
+          <h3 className="text-body leading-snug group-hover:text-accent lg:text-body-lg">{titulo}</h3>
+          {ubicacion === "" ? null : <p className="text-ui text-muted">{ubicacion}</p>}
+          {datos.length === 0 ? null : (
+            // `mt-auto` en un envoltorio: alinea el renglón de datos abajo en
+            // una grilla de tarjetas de distinto alto, sin perder el aire.
+            <div className="mt-auto pt-2 lg:pt-2.5">
+              <p className="border-t border-line-soft pt-2.5 text-small lg:pt-3">
+                {datos.slice(0, DATOS_EN_LA_TARJETA).join(" · ")}
+              </p>
+            </div>
+          )}
+        </div>
       </Link>
-
-      <p className="font-medium">{precio}</p>
-      {/* `null` cuando no hay expensas: no se dibuja la línea vacía. */}
-      {expensas === null ? null : <p className="text-small">{expensas}</p>}
-
-      {ubicacion === "" ? null : <p className="text-small">{ubicacion}</p>}
-      {/* La dirección completa es lo que cargó el CRM; la etiqueta de la zona
-          sale del catálogo. Se muestran las dos porque una propiedad sin zona
-          cargada solo tiene la dirección. */}
-      <p className="text-small">{location.fullAddress}</p>
-
-      {datos.length === 0 ? null : (
-        <ul className="flex flex-wrap gap-x-3 text-small">
-          {datos.map((dato) => (
-            <li key={dato}>{dato}</li>
-          ))}
-        </ul>
-      )}
-
-      <p className="text-small">
-        {/* `dateTime` en ISO: el texto es relativo ("hace 3 días") y sin esto
-            no queda en ningún lado cuándo fue. */}
-        <time dateTime={listing.createdAt.toISOString()}>
-          {formatearPublicacion(listing.createdAt, ahora)}
-        </time>
-      </p>
     </article>
   );
 }

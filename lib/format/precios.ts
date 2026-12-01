@@ -42,6 +42,18 @@ export function formatearPrecioPorMes(
   return `${precio} por mes`;
 }
 
+// Lo mismo que `formatearPrecioPorMes`, en dos partes: el diseño dibuja el
+// período más chico y en gris al lado del importe. Se arma con la misma regla
+// para que la tarjeta no pueda mostrar un alquiler sin su "por mes".
+export function partesDelPrecio(
+  money: Money | null | undefined,
+  condition: Condition,
+): { precio: string; periodo: string | null } {
+  const precio = formatearPrecio(money);
+  const periodo = precio !== PRECIO_SIN_VALOR && isRental(condition) ? "por mes" : null;
+  return { precio, periodo };
+}
+
 // Devuelve null cuando no hay expensas, para que el componente no dibuje la
 // línea en vez de dibujarla vacía.
 export function formatearExpensas(money: Money | null | undefined): string | null {

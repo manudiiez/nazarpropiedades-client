@@ -30,8 +30,9 @@ The API lives in the sibling `api` repo (FastAPI) and is a separate repository; 
 - Issues: sí (design system #54 · home #55 · propiedades #56 · propiedad #57 · propietarios #58 · contacto #59)
 - Tokens: `app/globals.css` (bloque `@theme`); verificación visual en `/styleguide` (404 en producción)
 - Páginas planificadas: home, propiedades, propiedad, propietarios, contacto
-- Páginas implementadas: (ninguna)
-- Componentes compartidos: `components/ui/` (primitivas), `components/layout/` (header, footer, WhatsApp)
+- Páginas implementadas: home (`app/page.tsx`, #55)
+- Componentes compartidos: `components/ui/` (`estilos.ts`: `BOTON`, `LINK`, `CAMPO` · `contenedor.tsx`: `Contenedor`, `TituloDeSeccion` · `iconos.tsx`), `components/layout/` (`Encabezado` flotante/normal, `Pie` en el layout, `BotonWhatsapp`), `components/propiedades/tarjeta-de-propiedad.tsx` (la tarjeta de home, listado y relacionadas). Lo específico de una página va en `components/<página>/`.
+- Contenido editorial (lo que no viene de la API: datos de la inmobiliaria, fotos de referencia, cifras, reseñas, búsquedas sugeridas): `lib/contenido/`, con `TODO` donde falta el dato real
 
 ### Reglas
 - Todo estilo usa los tokens; nunca valores hardcodeados (hex, px sueltos, `text-[17px]`). Un valor nuevo se agrega como token, no inline.
@@ -42,7 +43,9 @@ The API lives in the sibling `api` repo (FastAPI) and is a separate repository; 
 - **Colores semánticos**: `ink`, `ink-soft`, `muted`, `canvas`, `surface`, `line`, `line-soft`, `line-strong`, `stone`, `accent`, `whatsapp`, `warning`, `white`. Overlays y transparencias con modificador de opacidad (`bg-ink/72`, `bg-white/94`), no con colores nuevos.
 - **Esquinas rectas**: el sistema no tiene radios salvo `rounded-full` (círculos y píldoras) y `rounded-xs` (etiquetas). Jost solo en 300/400/500: no hay `font-semibold` ni `font-bold`.
 - **Espaciado**: la escala de 4px de Tailwind (`p-4.5` = 18px vale). Contenedores: `max-w-prose` (480), `max-w-narrow` (720), `max-w-content` (1280).
-- Las fotos de referencia del diseño (Unsplash) no son contenido del sitio: van marcadas con `TODO` hasta que haya fotos propias.
+- Las fotos de referencia del diseño (Unsplash) no son contenido del sitio: van con `unoptimized` y marcadas con `TODO` hasta que haya fotos propias en `public/` (así no se abre `remotePatterns` a otro host por algo provisorio).
+- **No se pisan clases de una variante de `BOTON` desde afuera** (`${BOTON.oscuro} h-11`): con dos utilidades de la misma propiedad gana la que Tailwind emite última, no la última del string. Pasó con `hidden` + `inline-flex` (el botón de WhatsApp del header aparecía en mobile). Si hace falta otra medida, es otra variante en `estilos.ts`.
+- **Lo que el diseño muestra y la API no tiene, se omite antes que inventarlo**: favoritos (sin dónde guardarlos), cantidad de fotos y etiquetas "Reservada"/"Bajó de precio" en la tarjeta. Los datos de la inmobiliaria en `null` no se dibujan.
 
 ## Stack specifics that matter
 
