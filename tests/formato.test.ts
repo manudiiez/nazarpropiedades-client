@@ -8,6 +8,7 @@ import {
   formatearFecha,
   formatearPrecio,
   formatearPrecioPorMes,
+  partesDelPrecio,
   formatearPublicacion,
   formatearSuperficie,
   formatearValorDeAtributo,
@@ -86,6 +87,20 @@ describe("precio por mes", () => {
 
   it("sin precio no se agrega 'por mes': 'Consultar precio por mes' no se entiende", () => {
     expect(formatearPrecioPorMes(ars(0), "rent")).toBe(PRECIO_SIN_VALOR);
+  });
+});
+
+describe("partes del precio", () => {
+  it("separa el período y dice lo mismo que formatearPrecioPorMes", () => {
+    for (const condition of ["sale", "rent", "temporary_rent"] as const) {
+      const { precio, periodo } = partesDelPrecio(ars(450000), condition);
+      const junto = periodo === null ? precio : `${precio} ${periodo}`;
+      expect(junto, condition).toBe(formatearPrecioPorMes(ars(450000), condition));
+    }
+  });
+
+  it("sin precio no hay período", () => {
+    expect(partesDelPrecio(usd(0), "rent")).toEqual({ precio: PRECIO_SIN_VALOR, periodo: null });
   });
 });
 

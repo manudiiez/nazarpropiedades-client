@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Jost } from "next/font/google";
+import { Pie } from "@/components/layout/pie";
 import { getSiteUrl } from "@/lib/config";
 import { DESCRIPCION_DEL_SITIO, NOMBRE_DEL_SITIO } from "@/lib/seo";
 import "./globals.css";
@@ -51,7 +53,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es-AR"
       className={`${jost.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-canvas font-sans text-body text-ink">{children}</body>
+      <body className="flex min-h-full flex-col bg-canvas font-sans text-body text-ink">
+        {children}
+        {/* Por request: los datos de contacto son variables de runtime (ver Pie). */}
+        <Suspense fallback={null}>
+          <Pie />
+        </Suspense>
+      </body>
     </html>
   );
 }
