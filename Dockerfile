@@ -30,6 +30,11 @@ ENV NODE_ENV=production \
 
 RUN addgroup -g 1001 -S nodejs && adduser -u 1001 -S nextjs -G nodejs
 
+# `public/` tiene que existir en el repo aunque esté vacío: COPY falla si el
+# origen no existe, y eso rompió el build de la imagen cuando la home se
+# quedó sin los SVG del scaffold (#51). De ahí el .gitkeep. La línea se
+# queda: el día que haya un logo tiene que terminar dentro de la imagen, y
+# un Dockerfile que no copie public/ daría 404 solo en producción.
 COPY --from=builder /app/public ./public
 # standalone trae su propio server.js y solo los node_modules que usa en runtime
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
