@@ -47,9 +47,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-content flex-col gap-8 px-4 py-8">
       <section className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">Nazar Propiedades</h1>
+        <h1 className="text-title-lg font-medium">Nazar Propiedades</h1>
         <p>Casas, departamentos, terrenos y locales en Mendoza.</p>
         <BuscadorRapido />
       </section>
@@ -81,7 +81,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
 function BuscadorRapido() {
   return (
     <form action={aplicarFiltros} className="flex flex-wrap items-end gap-2">
-      <label className="flex flex-col text-sm">
+      <label className="flex flex-col text-small">
         {/* "Dirección o barrio", NO "buscar": la API busca solo en barrio/calle
             y dirección, no en el título ni en la descripción. */}
         Dirección o barrio
@@ -156,7 +156,7 @@ async function AccesosRapidos() {
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-lg font-semibold">Buscá por operación</h2>
+      <h2 className="text-lead font-medium">Buscá por operación</h2>
       <ul className="flex flex-wrap gap-2">
         {OPERACIONES.map((operacion) =>
           acceso(
@@ -169,7 +169,7 @@ async function AccesosRapidos() {
 
       {departamentos.length === 0 ? null : (
         <>
-          <h2 className="text-lg font-semibold">Buscá por zona</h2>
+          <h2 className="text-lead font-medium">Buscá por zona</h2>
           <ul className="flex flex-wrap gap-2">
             {departamentos.map((departamento) =>
               acceso(
@@ -213,7 +213,7 @@ async function Destacadas() {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Propiedades destacadas</h2>
+      <h2 className="text-lead font-medium">Propiedades destacadas</h2>
       <ListadoDePropiedades listings={destacadas} ahora={ahora} />
       <p>
         <Link href={urlDelListado({})} className="underline">

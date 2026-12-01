@@ -28,10 +28,10 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
       mensaje="Tuvimos un problema inesperado al mostrar esta página. Probá de nuevo; si sigue pasando, volvé en un rato."
       acciones={
         <>
-          <button type="button" onClick={() => retry()} className="rounded border px-4 py-2">
+          <button type="button" onClick={() => retry()} className="border px-4 py-2">
             Reintentar
           </button>
-          <Link href="/" className="rounded border px-4 py-2">
+          <Link href="/" className="border px-4 py-2">
             Ir al inicio
           </Link>
         </>

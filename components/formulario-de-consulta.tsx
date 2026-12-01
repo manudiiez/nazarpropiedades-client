@@ -88,7 +88,7 @@ export function FormularioDeConsulta({
 
   return (
     <section className="flex flex-col gap-3 border p-4">
-      <h2 className="text-lg font-semibold">{titulo}</h2>
+      <h2 className="text-lead font-medium">{titulo}</h2>
       {descripcion === undefined ? null : <p>{descripcion}</p>}
 
       <form ref={formulario} action={accion} className="flex flex-col gap-3">
@@ -107,7 +107,7 @@ export function FormularioDeConsulta({
             que acá es un caso esperado y no un error raro. */}
         {error === null ? null : (
           <div role="alert" className="border p-3">
-            <p className="font-semibold">{error.titulo}</p>
+            <p className="font-medium">{error.titulo}</p>
             <p>{error.mensaje}</p>
           </div>
         )}
@@ -204,7 +204,7 @@ export function FormularioDeConsulta({
 function MensajeDeError({ id, error }: { id: string; error: string | undefined }) {
   if (error === undefined) return null;
   return (
-    <p id={id} className="text-sm">
+    <p id={id} className="text-small">
       {error}
     </p>
   );

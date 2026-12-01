@@ -26,7 +26,7 @@ export function FiltrosAplicados({
   // lugar: `filtrosAplicados` recorre los filtros siempre en el mismo orden.
   return (
     <section aria-labelledby="filtros-aplicados" className="flex flex-col gap-2">
-      <h2 id="filtros-aplicados" className="text-sm font-semibold">
+      <h2 id="filtros-aplicados" className="text-small font-medium">
         Filtros aplicados
       </h2>
       <ul className="flex flex-wrap gap-2">
@@ -37,7 +37,7 @@ export function FiltrosAplicados({
               // El texto visible es corto ("Venta"); el nombre accesible dice
               // qué hace el link, que es lo que necesita quien no ve el chip.
               aria-label={`Quitar el filtro ${aplicado.etiqueta}: ${aplicado.valor}`}
-              className="border px-2 py-1 text-sm"
+              className="border px-2 py-1 text-small"
             >
               {aplicado.etiqueta}: {aplicado.valor} <span aria-hidden="true">✕</span>
             </Link>
@@ -49,7 +49,7 @@ export function FiltrosAplicados({
       <p>
         {/* Se conserva el orden: no es un filtro, no reduce resultados, y
             resetearlo de prepo cambia la lista por algo que nadie pidió. */}
-        <Link href={urlDelListado({ sort: filtros.sort })} className="text-sm underline">
+        <Link href={urlDelListado({ sort: filtros.sort })} className="text-small underline">
           Quitar todos los filtros
         </Link>
       </p>

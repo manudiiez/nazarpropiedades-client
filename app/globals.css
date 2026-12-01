@@ -1,26 +1,218 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Design system — dirección 6b "Piedra y luz" (Claude Design).
+ *
+ * Es la ÚNICA fuente de valores visuales del sitio. Los defaults de Tailwind
+ * se resetean (`--*: initial`) para que no exista `text-gray-500`, `text-lg`
+ * de 18px ni `shadow-md`: si un valor no está acá, no se puede usar sin
+ * escribirlo a mano, y eso se ve en el review. Un valor nuevo se agrega acá
+ * como token, no inline. Ver la sección "Design system" de CLAUDE.md y la
+ * página /styleguide.
+ *
+ * Consolidado al extraerlo del diseño (valores casi iguales que eran el mismo):
+ * - Fondos de foto vacía (#E6E0D5, #CFCAC0, #D8D3CA, #D3CEC3) → `stone`.
+ * - Divisores internos (#EFEAE2, #ECEBE6) → `line-soft`.
+ * - Borde punteado y subrayado de links (#BDBDBD, #CFC6B8) → `line-strong`.
+ * - Overlays negros (rgba 0,0,0 y 26,26,26) → `ink` con opacidad (`bg-ink/72`).
+ * - Tamaños: 10/10.5/11→12, 19→18, 21→22, 28→26, 32→30, 48→44, 52/64→56.
+ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@theme {
+  /* ── Breakpoints (mobile-first) ─────────────────────────────────────────
+   * base ≤734px · md ≥735px (tablet) · lg ≥1069px (desktop) · xl ≥1441px.
+   * Reemplazan a los de Tailwind: `sm` y `2xl` no existen. */
+  --breakpoint-*: initial;
+  --breakpoint-md: 735px;
+  --breakpoint-lg: 1069px;
+  --breakpoint-xl: 1441px;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* ── Colores ──────────────────────────────────────────────────────────── */
+  --color-*: initial;
+  --color-white: #ffffff;
+  /* Texto principal, botón oscuro, chip activo. */
+  --color-ink: #1a1a1a;
+  /* Párrafos y texto secundario cálido (bajadas, direcciones). */
+  --color-ink-soft: #5e5a54;
+  /* Metadatos: zona, "/mes", conteos, leyendas. */
+  --color-muted: #6b6b6b;
+  /* Fondo de página ("piedra"). */
+  --color-canvas: #f3f0eb;
+  /* Tarjetas, paneles, header, footer, inputs. */
+  --color-surface: #ffffff;
+  /* Bordes de inputs, separadores de secciones. */
+  --color-line: #e3ddd3;
+  /* Divisores dentro de una tarjeta. */
+  --color-line-soft: #efeae2;
+  /* Borde punteado y subrayado de links. */
+  --color-line-strong: #cfc6b8;
+  /* Fondo de una foto que todavía no cargó o no existe. */
+  --color-stone: #ddd6ca;
+  /* Acción principal (Buscar), badges, favoritos, contador. */
+  --color-accent: #d32f2f;
+  --color-whatsapp: #25d366;
+  --color-warning: #b26a00;
+
+  /* ── Tipografía ───────────────────────────────────────────────────────── */
+  --font-*: initial;
+  --font-sans: var(--font-jost), system-ui, sans-serif;
+  --font-mono: ui-monospace, Menlo, monospace;
+
+  --font-weight-*: initial;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+
+  /* Escala por rol. Cada tamaño trae su interlineado por defecto; un
+   * `leading-*` lo pisa cuando el diseño lo pide. Los títulos son responsive
+   * combinando dos tokens (`text-heading lg:text-display`), nunca con un
+   * valor intermedio. */
+  --text-*: initial;
+  --text-micro: 0.75rem; /* 12 — contadores, etiquetas mono */
+  --text-micro--line-height: 1;
+  --text-caption: 0.8125rem; /* 13 — badges, leyendas, legales */
+  --text-caption--line-height: 1.35;
+  --text-small: 0.875rem; /* 14 — specs, metadatos */
+  --text-small--line-height: 1.5;
+  --text-ui: 0.9375rem; /* 15 — links, chips, texto secundario */
+  --text-ui--line-height: 1.5;
+  --text-body: 1rem; /* 16 — base, inputs, botones */
+  --text-body--line-height: 1.5;
+  --text-body-lg: 1.0625rem; /* 17 — cuerpo en desktop */
+  --text-body-lg--line-height: 1.55;
+  --text-lead: 1.125rem; /* 18 — bajadas en desktop */
+  --text-lead--line-height: 1.55;
+  --text-title-sm: 1.25rem; /* 20 */
+  --text-title-sm--line-height: 1.3;
+  --text-title: 1.375rem; /* 22 — precio en mobile, nombre de zona */
+  --text-title--line-height: 1.25;
+  --text-title-lg: 1.5rem; /* 24 — precio en desktop, cifra en mobile */
+  --text-title-lg--line-height: 1.25;
+  --text-heading-sm: 1.625rem; /* 26 — título de bloque en mobile */
+  --text-heading-sm--line-height: 1.15;
+  --text-heading: 1.875rem; /* 30 — título de sección en mobile */
+  --text-heading--line-height: 1.15;
+  --text-heading-lg: 2.25rem; /* 36 — h1 en mobile */
+  --text-heading-lg--line-height: 1.05;
+  --text-display-sm: 2.5rem; /* 40 — título de bloque en desktop */
+  --text-display-sm--line-height: 1.1;
+  --text-display: 2.75rem; /* 44 — título de sección y cifras en desktop */
+  --text-display--line-height: 1.1;
+  --text-display-lg: 3.5rem; /* 56 — h1 en desktop */
+  --text-display-lg--line-height: 1.02;
+
+  --leading-*: initial;
+  --leading-none: 1;
+  --leading-tight: 1.05;
+  --leading-heading: 1.15;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  --tracking-*: initial;
+  --tracking-tight: -0.01em; /* h1 grande */
+  --tracking-normal: 0em;
+  --tracking-wide: 0.04em; /* botones, nav */
+  --tracking-wider: 0.06em; /* botón principal, leyenda de foto */
+  --tracking-widest: 0.08em; /* rótulos en mayúscula */
+  --tracking-rating: 0.13em; /* estrellas */
+
+  /* ── Forma ────────────────────────────────────────────────────────────── */
+  /* El sistema es de esquinas rectas. Solo hay círculos/píldoras
+   * (`rounded-full`, que Tailwind trae fijo) y un radio mínimo para etiquetas. */
+  --radius-*: initial;
+  --radius-xs: 0.125rem;
+
+  --shadow-*: initial;
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.08);
+  --shadow-float: 0 6px 18px rgb(0 0 0 / 0.22); /* botón de WhatsApp */
+  --shadow-popover: 0 12px 32px rgb(0 0 0 / 0.12);
+  --shadow-modal: 0 20px 60px rgb(0 0 0 / 0.25);
+  --shadow-drawer: -10px 0 40px rgb(0 0 0 / 0.15);
+  --shadow-bar: 0 -6px 20px rgb(0 0 0 / 0.06); /* barra fija abajo */
+
+  --inset-shadow-*: initial;
+  --inset-shadow-tab: inset 0 -2px 0 var(--color-ink); /* pestaña activa */
+
+  --text-shadow-*: initial;
+  --text-shadow-photo: 0 1px 8px rgb(0 0 0 / 0.35); /* texto sobre foto */
+
+  --drop-shadow-*: initial;
+  --blur-*: initial;
+
+  /* ── Layout ───────────────────────────────────────────────────────────── */
+  --container-*: initial;
+  --container-prose: 30rem; /* bajadas largas (≈460px en el diseño) */
+  --container-narrow: 45rem; /* formularios, panel de búsqueda del hero */
+  --container-content: 80rem; /* 1440 menos los 80px de margen por lado */
+
+  /* ── Movimiento ───────────────────────────────────────────────────────── */
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  --animate-*: initial;
+  /* Ken Burns del hero: alterna acercar/alejar. Dura intervalo + fundido. */
+  --animate-ken-burns-in: ken-burns-in 6.6s var(--ease-out) forwards;
+  --animate-ken-burns-out: ken-burns-out 6.6s var(--ease-out) forwards;
+  /* Barra de progreso del slide activo. Dura lo mismo que el intervalo. */
+  --animate-progress: progress 5s linear forwards;
+
+  @keyframes ken-burns-in {
+    from {
+      transform: scale(1.03) translate(0, 0);
+    }
+    to {
+      transform: scale(1.16) translate(-2.5%, -1.5%);
+    }
+  }
+  @keyframes ken-burns-out {
+    from {
+      transform: scale(1.16) translate(2%, 1.5%);
+    }
+    to {
+      transform: scale(1.03) translate(0, 0);
+    }
+  }
+  @keyframes progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  /* Tailwind v4 usa `currentColor` como borde por defecto: en este sistema un
+   * `border` suelto es la línea cálida, no el color del texto. */
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--color-line);
+  }
+
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  /* Foco visible en todo lo interactivo. El rojo contrasta con la piedra y
+   * con el blanco de las tarjetas. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }

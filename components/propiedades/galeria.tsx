@@ -42,7 +42,7 @@ export function Galeria({ photos, titulo }: { photos: Photo[]; titulo: string })
       />
 
       {resto.length === 0 ? null : (
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-2 md:grid-cols-3">
           {resto.map((photo, i) => (
             <li key={photo.url}>
               <Image

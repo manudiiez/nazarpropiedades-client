@@ -24,7 +24,7 @@ import {
 function SinFoto() {
   return (
     <div
-      className="flex aspect-[4/3] items-center justify-center border text-sm"
+      className="flex aspect-[4/3] items-center justify-center border text-small"
       // El texto es decorativo: lo importante del aviso ya está en el título y
       // en los datos de la propiedad.
       aria-hidden="true"
@@ -74,28 +74,28 @@ export function TarjetaDePropiedad({
             className="aspect-[4/3] w-full object-cover"
           />
         )}
-        <h3 className="font-semibold">{titulo}</h3>
+        <h3 className="font-medium">{titulo}</h3>
       </Link>
 
-      <p className="font-semibold">{precio}</p>
+      <p className="font-medium">{precio}</p>
       {/* `null` cuando no hay expensas: no se dibuja la línea vacía. */}
-      {expensas === null ? null : <p className="text-sm">{expensas}</p>}
+      {expensas === null ? null : <p className="text-small">{expensas}</p>}
 
-      {ubicacion === "" ? null : <p className="text-sm">{ubicacion}</p>}
+      {ubicacion === "" ? null : <p className="text-small">{ubicacion}</p>}
       {/* La dirección completa es lo que cargó el CRM; la etiqueta de la zona
           sale del catálogo. Se muestran las dos porque una propiedad sin zona
           cargada solo tiene la dirección. */}
-      <p className="text-sm">{location.fullAddress}</p>
+      <p className="text-small">{location.fullAddress}</p>
 
       {datos.length === 0 ? null : (
-        <ul className="flex flex-wrap gap-x-3 text-sm">
+        <ul className="flex flex-wrap gap-x-3 text-small">
           {datos.map((dato) => (
             <li key={dato}>{dato}</li>
           ))}
         </ul>
       )}
 
-      <p className="text-sm">
+      <p className="text-small">
         {/* `dateTime` en ISO: el texto es relativo ("hace 3 días") y sin esto
             no queda en ningún lado cuándo fue. */}
         <time dateTime={listing.createdAt.toISOString()}>

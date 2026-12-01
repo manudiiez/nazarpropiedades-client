@@ -28,7 +28,7 @@ export function OtrosAvisos({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold">Esta propiedad también está disponible</h2>
+      <h2 className="text-lead font-medium">Esta propiedad también está disponible</h2>
       <ul className="flex flex-col gap-1">
         {publicados.map((sibling) => (
           <li key={sibling.id}>

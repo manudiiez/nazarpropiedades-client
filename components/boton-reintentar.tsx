@@ -22,7 +22,7 @@ export function BotonReintentar({ children = "Reintentar" }: { children?: string
       // está pasando.
       disabled={reintentando}
       onClick={() => empezar(() => router.refresh())}
-      className="rounded border px-4 py-2 disabled:opacity-60"
+      className="border px-4 py-2 disabled:opacity-60"
     >
       {reintentando ? "Reintentando…" : children}
     </button>

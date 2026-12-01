@@ -57,11 +57,11 @@ function GrupoDeCasillas({
 
   return (
     <fieldset className="border p-3">
-      <legend className="text-sm font-semibold">{titulo}</legend>
+      <legend className="text-small font-medium">{titulo}</legend>
       <ul className="flex flex-wrap gap-x-4 gap-y-1">
         {opciones.map((opcion) => (
           <li key={opcion.valor}>
-            <label className="flex items-center gap-1 text-sm">
+            <label className="flex items-center gap-1 text-small">
               <input
                 type="checkbox"
                 name={nombre}
@@ -93,7 +93,7 @@ function Numero({
   placeholder?: string;
 }) {
   return (
-    <label className="flex flex-col text-sm">
+    <label className="flex flex-col text-small">
       {etiqueta}
       <input
         type="number"
@@ -127,7 +127,7 @@ function Seleccion({
   vacio?: string;
 }) {
   return (
-    <label className="flex flex-col text-sm">
+    <label className="flex flex-col text-small">
       {etiqueta}
       <select name={nombre} defaultValue={valor ?? ""} className="border px-2 py-1">
         {vacio === undefined ? null : <option value="">{vacio}</option>}
@@ -230,7 +230,7 @@ export function FiltrosDePropiedades({
 
   return (
     <form action={aplicarFiltros} className="flex flex-col gap-3">
-      <label className="flex flex-col text-sm">
+      <label className="flex flex-col text-small">
         {/* "Dirección o barrio", NO "buscar": la API busca solo en barrio/calle
             y dirección, no en el título ni en la descripción. Un campo que diga
             "buscar" promete algo que no pasa. */}
@@ -259,7 +259,7 @@ export function FiltrosDePropiedades({
       />
 
       <fieldset className="flex flex-col gap-2 border p-3">
-        <legend className="text-sm font-semibold">Ubicación</legend>
+        <legend className="text-small font-medium">Ubicación</legend>
         <Seleccion
           nombre={PARAMS.provincia}
           etiqueta="Provincia"
@@ -284,7 +284,7 @@ export function FiltrosDePropiedades({
       </fieldset>
 
       <fieldset className="flex flex-wrap items-end gap-3 border p-3">
-        <legend className="text-sm font-semibold">Precio</legend>
+        <legend className="text-small font-medium">Precio</legend>
         <Seleccion
           nombre={PARAMS.moneda}
           etiqueta="Moneda"
@@ -309,7 +309,7 @@ export function FiltrosDePropiedades({
       </fieldset>
 
       <fieldset className="flex flex-wrap items-end gap-3 border p-3">
-        <legend className="text-sm font-semibold">Superficie total (m²)</legend>
+        <legend className="text-small font-medium">Superficie total (m²)</legend>
         <Numero nombre={PARAMS.superficieMin} etiqueta="Desde" valor={filtros.totalAreaMin} />
         <Numero nombre={PARAMS.superficieMax} etiqueta="Hasta" valor={filtros.totalAreaMax} />
       </fieldset>
@@ -371,7 +371,7 @@ export function FiltrosDePropiedades({
             una o el orden mezcla pesos con dólares. Se avisa acá, al lado del
             control que lo provocó. */}
         {monedaForzada === null ? null : (
-          <p className="text-sm">
+          <p className="text-small">
             {`Para ordenar por precio hay que elegir una moneda: se está mostrando ${monedaForzada}.`}
           </p>
         )}

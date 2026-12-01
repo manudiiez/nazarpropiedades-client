@@ -22,7 +22,7 @@ export function SinResultados({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-lg font-semibold">No encontramos propiedades</h2>
+      <h2 className="text-lead font-medium">No encontramos propiedades</h2>
       <p>
         {sinFiltros
           ? "Por el momento no hay propiedades publicadas. Volvé a probar en unos días."
