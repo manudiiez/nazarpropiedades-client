@@ -32,7 +32,8 @@ The API lives in the sibling `api` repo (FastAPI) and is a separate repository; 
 - Páginas planificadas: home, propiedades, propiedad, propietarios, contacto
 - Páginas implementadas: home (`app/page.tsx`, #55)
 - Componentes compartidos: `components/ui/` (`estilos.ts`: `BOTON`, `LINK`, `CAMPO` · `contenedor.tsx`: `Contenedor`, `TituloDeSeccion` · `iconos.tsx`), `components/layout/` (`Encabezado` flotante/normal, `Pie` en el layout, `BotonWhatsapp`), `components/propiedades/tarjeta-de-propiedad.tsx` (la tarjeta de home, listado y relacionadas). Lo específico de una página va en `components/<página>/`.
-- Contenido editorial (lo que no viene de la API: datos de la inmobiliaria, fotos de referencia, cifras, reseñas, búsquedas sugeridas): `lib/contenido/`, con `TODO` donde falta el dato real
+- Contenido editorial (lo que no viene de la API: fotos de referencia, cifras, reseñas, búsquedas sugeridas): `lib/contenido/`, con `TODO` donde falta el dato real
+- **Datos de contacto (email, WhatsApp, teléfono, dirección, horarios, redes, corredor): siempre de variables de entorno, nunca escritos en el código.** Se leen con `getContacto()` (`lib/config.ts`) detrás de `await connection()`; los links de WhatsApp van con `EnlaceDeWhatsapp`, que ya resuelve eso
 
 ### Reglas
 - Todo estilo usa los tokens; nunca valores hardcodeados (hex, px sueltos, `text-[17px]`). Un valor nuevo se agrega como token, no inline.
@@ -45,7 +46,7 @@ The API lives in the sibling `api` repo (FastAPI) and is a separate repository; 
 - **Espaciado**: la escala de 4px de Tailwind (`p-4.5` = 18px vale). Contenedores: `max-w-prose` (480), `max-w-narrow` (720), `max-w-content` (1280).
 - Las fotos de referencia del diseño (Unsplash) no son contenido del sitio: van con `unoptimized` y marcadas con `TODO` hasta que haya fotos propias en `public/` (así no se abre `remotePatterns` a otro host por algo provisorio).
 - **No se pisan clases de una variante de `BOTON` desde afuera** (`${BOTON.oscuro} h-11`): con dos utilidades de la misma propiedad gana la que Tailwind emite última, no la última del string. Pasó con `hidden` + `inline-flex` (el botón de WhatsApp del header aparecía en mobile). Si hace falta otra medida, es otra variante en `estilos.ts`.
-- **Lo que el diseño muestra y la API no tiene, se omite antes que inventarlo**: favoritos (sin dónde guardarlos), cantidad de fotos y etiquetas "Reservada"/"Bajó de precio" en la tarjeta. Los datos de la inmobiliaria en `null` no se dibujan.
+- **Lo que el diseño muestra y la API no tiene, se omite antes que inventarlo**: favoritos (sin dónde guardarlos), cantidad de fotos y etiquetas "Reservada"/"Bajó de precio" en la tarjeta. Un dato de contacto no configurado no se dibuja.
 
 ## Stack specifics that matter
 
@@ -232,6 +233,7 @@ Con `cacheComponents`, una ruta que bloquea esperando datos dinámicos **falla e
 | `API_URL` | URL de la API. Variable de **runtime**, no build-arg. |
 | `SITE_URL` | URL pública del sitio, para las canónicas y el Open Graph. Runtime. Sin ella, lo que se comparte no resuelve la imagen. |
 | `APP_ENV` | `production` habilita la indexación (robots + sitemap). Cualquier otro valor, o ausente, la bloquea. Mismo nombre que en la API. |
+| `CONTACTO_*`, `CORREDOR_*` | Datos de contacto del header y el footer: `CONTACTO_EMAIL`, `CONTACTO_WHATSAPP` (dígitos con código de país), `CONTACTO_TELEFONO`, `CONTACTO_DIRECCION`, `CONTACTO_HORARIOS` (separados por `\|`), `CONTACTO_INSTAGRAM`/`CONTACTO_FACEBOOK` (URL https), `CORREDOR_NOMBRE` + `CORREDOR_MATRICULA` (juntas). Runtime y opcionales: lo que falta o es inválido no se muestra. Ver `.env.example`. |
 
 **No hay ninguna `NEXT_PUBLIC_*`.** Ningún pedido sale del browser, ni el POST del formulario (va por Server Action reenviando la IP del visitante en `X-Forwarded-For`, para que el rate limit de la API cuente por visitante). Por eso la **misma imagen `vX.Y.Z` sirve staging y producción**.
 

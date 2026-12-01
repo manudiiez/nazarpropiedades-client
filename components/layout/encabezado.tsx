@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { BOTON } from "@/components/ui/estilos";
 import { IconoCerrar, IconoMenu } from "@/components/ui/iconos";
-import { urlDeWhatsapp } from "@/lib/contenido/inmobiliaria";
 import { urlDelListado } from "@/lib/filters";
+import { EnlaceDeWhatsapp } from "./enlace-de-whatsapp";
 
 // El header del sitio: una barra blanca translúcida separada de los bordes.
 //
@@ -61,9 +61,7 @@ export function Encabezado({ variante = "normal" }: { variante?: "flotante" | "n
       {/* Envuelto: el botón trae `inline-flex`, y en el mismo elemento que
           `hidden` gana el que Tailwind emita último. */}
       <div className="hidden lg:block">
-        <a href={urlDeWhatsapp()} className={BOTON.oscuroCompacto}>
-          WhatsApp
-        </a>
+        <EnlaceDeWhatsapp className={BOTON.oscuroCompacto}>WhatsApp</EnlaceDeWhatsapp>
       </div>
 
       <details className="group lg:hidden">
@@ -89,9 +87,9 @@ export function Encabezado({ variante = "normal" }: { variante?: "flotante" | "n
               </li>
             ))}
             <li>
-              <a href={urlDeWhatsapp()} className="flex h-13.5 items-center hover:text-accent">
+              <EnlaceDeWhatsapp className="flex h-13.5 items-center hover:text-accent">
                 WhatsApp
-              </a>
+              </EnlaceDeWhatsapp>
             </li>
           </ul>
         </nav>
