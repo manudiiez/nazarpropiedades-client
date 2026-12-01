@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BotonFavorito } from "@/components/guardados/boton-favorito";
 import type { ListingSummary } from "@/lib/domain";
 import {
   partesDelPrecio,
@@ -21,6 +22,8 @@ import {
 //   anterior en el contrato del listado.
 //
 // La tarjeta entera es un solo link: un único destino, un solo foco de teclado.
+// El corazón de favoritos va aparte, encima de la foto: un botón dentro de un
+// `<a>` no es HTML válido y el clic navegaría además de guardar.
 //
 // `sizes` sigue a la grilla: 4 columnas en desktop, 2 en tablet y ~288px en el
 // carrusel mobile. Se usa la foto grande y NO `thumbnailUrl`: la miniatura mide
@@ -43,7 +46,7 @@ export function TarjetaDePropiedad({ listing }: { listing: ListingSummary }) {
   const ubicacion = textoDeUbicacion(location) || location.fullAddress;
 
   return (
-    <article className="h-full bg-surface">
+    <article className="relative h-full bg-surface">
       <Link href={urlDePropiedad(listing)} className="group flex h-full flex-col">
         <div className="relative aspect-4/3 overflow-hidden bg-stone">
           {listing.coverPhoto === null ? (
@@ -81,6 +84,7 @@ export function TarjetaDePropiedad({ listing }: { listing: ListingSummary }) {
           )}
         </div>
       </Link>
+      <BotonFavorito id={listing.id} titulo={titulo} className="absolute top-1.5 right-1.5 lg:top-2 lg:right-2" />
     </article>
   );
 }

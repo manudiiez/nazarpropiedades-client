@@ -16,6 +16,8 @@ const BASE = "inline-flex items-center justify-center transition-colors disabled
 export const BOTON = {
   // Acción principal: Buscar, Enviar.
   principal: `${BASE} h-13.5 bg-accent px-8 text-body font-medium tracking-wider text-white hover:bg-accent/90`,
+  // La versión de 44px del principal: "Aplicar" en los desplegables.
+  principalCompacto: `${BASE} h-11 bg-accent px-5 text-ui font-medium tracking-wide text-white hover:bg-accent/90`,
   // Acción secundaria fuerte: Pedir tasación.
   oscuro: `${BASE} h-13.5 bg-ink px-7 text-body font-medium tracking-wide text-white hover:bg-ink/85`,
   // La versión de 44px del oscuro: WhatsApp en el header.
