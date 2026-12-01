@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
-import { BOTON, FONDO_DE_PANEL } from "@/components/ui/estilos";
+import { useEffect, useState, useTransition } from "react";
+import { Capa, cerrarCapa } from "@/components/ui/capa";
+import { BOTON } from "@/components/ui/estilos";
 import { IconoCerrar, IconoCorazon } from "@/components/ui/iconos";
 import { propiedadesPorIds } from "@/lib/actions/listado";
 import type { ListingSummary } from "@/lib/domain";
@@ -18,8 +19,8 @@ import { useBusquedasGuardadas, useFavoritos } from "./almacen";
 // El corazón del header y el panel lateral con lo guardado en este navegador:
 // favoritos y búsquedas guardadas. Diseño: "Catalogo 6b", modos favs/favsEmpty.
 //
-// El panel es un `popover` nativo: abre con el botón, cierra con Esc, con un
-// clic afuera o con la ✕, y va en la capa superior sin pelear con z-index.
+// El panel va en una `Capa`: abre con el botón, cierra con Esc, con un clic
+// afuera (sin activar lo que hay debajo) o con la ✕.
 // Las propiedades se piden recién al abrirlo (una Server Action con los ids):
 // el header está en todas las páginas y no tiene por qué leer nada si nadie
 // abre el panel.
@@ -52,29 +53,17 @@ export function BotonGuardados() {
 }
 
 function Panel() {
-  const panel = useRef<HTMLDivElement>(null);
   const [abierto, setAbierto] = useState(false);
-
-  useEffect(() => {
-    const elemento = panel.current;
-    if (elemento === null) return;
-    const alCambiar = (evento: Event) =>
-      setAbierto((evento as ToggleEvent).newState === "open");
-    elemento.addEventListener("toggle", alCambiar);
-    return () => elemento.removeEventListener("toggle", alCambiar);
-  }, []);
-
-  const cerrar = () => panel.current?.hidePopover();
+  const cerrar = () => cerrarCapa(ID);
 
   return (
-    <div
-      ref={panel}
+    <Capa
       id={ID}
-      popover="auto"
-      aria-labelledby={`${ID}-titulo`}
-      // El popover trae márgenes y borde del navegador: se resetean y se pega
-      // a la derecha, a toda la altura. En mobile ocupa todo el ancho.
-      className={`fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-110 flex-col border-0 bg-surface p-0 text-ink shadow-drawer open:flex ${FONDO_DE_PANEL}`}
+      etiquetadaPor={`${ID}-titulo`}
+      posicion="derecha"
+      // Pegado a la derecha, a toda la altura. En mobile ocupa todo el ancho.
+      panel="flex h-dvh w-full max-w-110 flex-col bg-surface shadow-drawer"
+      alCambiar={setAbierto}
     >
       <div className="flex items-center justify-between border-b border-line px-6 py-5">
         <h2 id={`${ID}-titulo`} className="text-title-sm font-medium">
@@ -98,7 +87,7 @@ function Panel() {
       <p className="border-t border-line px-6 py-4 text-center text-caption text-muted">
         Se guardan en este dispositivo, sin crear cuenta.
       </p>
-    </div>
+    </Capa>
   );
 }
 

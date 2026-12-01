@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { BOTON, FONDO_DE_PANEL } from "@/components/ui/estilos";
+import { Capa } from "@/components/ui/capa";
+import { BOTON } from "@/components/ui/estilos";
 import { IconoAjustes, IconoBuscar, IconoChevron, IconoCerrar } from "@/components/ui/iconos";
 import { aplicarFiltros } from "@/lib/actions/filtros";
 import { EN_URL, PARAMS, urlDelListado } from "@/lib/filters";
@@ -36,8 +37,9 @@ import {
 // formulario no edita (provincia, orden) viaja en campos ocultos para que
 // aplicar un filtro no borre otro.
 //
-// Los paneles son `popover` nativos (abren con el botón, cierran con Esc o
-// clic afuera, sin JS) y los desplegables de desktop son `<details>`.
+// Los paneles van en una `Capa` (popover nativo: abren con el botón y cierran
+// con Esc sin JS; con JS, también con un clic afuera, sin que ese clic active
+// lo que hay debajo). Los desplegables de desktop son `<details>`.
 //
 // El buscador de texto filtra por `direccion`: la API busca solo en barrio,
 // calle y dirección, así que no promete "código" (el diseño sí) y sugiere
@@ -148,12 +150,12 @@ function FormularioMobile({ datos }: { datos: DatosDelFiltro }) {
         </button>
       </div>
 
-      <div
+      <Capa
         id={PANEL_MOBILE}
-        popover="auto"
-        aria-label="Filtros"
+        etiqueta="Filtros"
+        posicion="abajo"
         // Hoja que sube desde abajo, dejando ver un poco de la página arriba.
-        className={`fixed inset-x-0 top-14 bottom-0 m-0 h-auto max-h-none w-full max-w-none flex-col border-0 bg-surface p-0 text-ink open:flex ${FONDO_DE_PANEL}`}
+        panel="flex h-[calc(100dvh-3.5rem)] w-full flex-col bg-surface"
       >
         <div className="flex items-center justify-between border-b border-line px-4 pt-2 pb-3">
           <button type="button" popoverTarget={PANEL_MOBILE} popoverTargetAction="hide" aria-label="Cerrar" className="flex size-11 items-center">
@@ -177,7 +179,7 @@ function FormularioMobile({ datos }: { datos: DatosDelFiltro }) {
             Ver resultados
           </button>
         </div>
-      </div>
+      </Capa>
     </form>
   );
 }
@@ -255,11 +257,11 @@ function FormularioDesktop({ datos }: { datos: DatosDelFiltro }) {
         </button>
       </div>
 
-      <div
+      <Capa
         id={PANEL_DESKTOP}
-        popover="auto"
-        aria-labelledby={`${PANEL_DESKTOP}-titulo`}
-        className={`fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-135 flex-col border-0 bg-surface p-0 text-ink shadow-drawer open:flex ${FONDO_DE_PANEL}`}
+        etiquetadaPor={`${PANEL_DESKTOP}-titulo`}
+        posicion="derecha"
+        panel="flex h-dvh w-full max-w-135 flex-col bg-surface shadow-drawer"
       >
         <div className="flex items-center justify-between border-b border-line px-7 py-5">
           <h2 id={`${PANEL_DESKTOP}-titulo`} className="text-title-sm font-medium">
@@ -287,7 +289,7 @@ function FormularioDesktop({ datos }: { datos: DatosDelFiltro }) {
             Ver propiedades
           </button>
         </div>
-      </div>
+      </Capa>
     </form>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
-import { BOTON, FONDO_DE_PANEL } from "@/components/ui/estilos";
+import { useState, useSyncExternalStore } from "react";
+import { Capa, cerrarCapa } from "@/components/ui/capa";
+import { BOTON } from "@/components/ui/estilos";
 import { IconoCerrar, IconoCheck, IconoGuardar } from "@/components/ui/iconos";
 import { useBusquedasGuardadas } from "./almacen";
 
@@ -10,7 +11,7 @@ import { useBusquedasGuardadas } from "./almacen";
 // saved, SIN el canal ni la frecuencia de aviso: decisión del issue #56, no se
 // mandan alertas ni sale nada del dispositivo.
 //
-// El modal es un `popover` nativo (cierra con Esc y clic afuera). Sin
+// El modal va en una `Capa` (cierra con Esc y con un clic afuera). Sin
 // JavaScript no hay localStorage, así que el botón no se dibuja hasta hidratar.
 
 const sinSuscripcion = () => () => {};
@@ -31,7 +32,6 @@ export function GuardarBusqueda({
 }) {
   const { busquedas, guardar } = useBusquedasGuardadas();
   const [recienGuardada, setRecienGuardada] = useState(false);
-  const panel = useRef<HTMLDivElement>(null);
   const yaGuardada = busquedas.some((b) => b.url === url);
   // `false` en el servidor y al hidratar, `true` después: el botón aparece
   // solo cuando guardar puede funcionar.
@@ -58,13 +58,12 @@ export function GuardarBusqueda({
         {yaGuardada ? "Búsqueda guardada" : "Guardar búsqueda"}
       </button>
 
-      <div
-        ref={panel}
+      <Capa
         id={id}
-        popover="auto"
-        role="dialog"
-        aria-labelledby={`${id}-titulo`}
-        className={`fixed inset-x-4 top-1/2 m-0 mx-auto max-w-120 -translate-y-1/2 border-0 bg-surface p-7 text-ink shadow-modal ${FONDO_DE_PANEL}`}
+        rol="dialog"
+        etiquetadaPor={`${id}-titulo`}
+        posicion="centro"
+        panel="w-full max-w-120 bg-surface p-7 shadow-modal"
       >
         {recienGuardada ? (
           <div className="flex flex-col items-center gap-3.5 text-center">
@@ -78,7 +77,7 @@ export function GuardarBusqueda({
               La encontrás en el corazón de arriba, en “Búsquedas guardadas”. Queda en este
               dispositivo.
             </p>
-            <button type="button" onClick={() => panel.current?.hidePopover()} className={`${BOTON.contorno} mt-2`}>
+            <button type="button" onClick={() => cerrarCapa(id)} className={`${BOTON.contorno} mt-2`}>
               Seguir viendo propiedades
             </button>
           </div>
@@ -95,7 +94,7 @@ export function GuardarBusqueda({
               </div>
               <button
                 type="button"
-                onClick={() => panel.current?.hidePopover()}
+                onClick={() => cerrarCapa(id)}
                 aria-label="Cerrar"
                 className="flex size-10 flex-none items-center justify-center bg-canvas hover:text-accent"
               >
@@ -127,7 +126,7 @@ export function GuardarBusqueda({
             </button>
           </div>
         )}
-      </div>
+      </Capa>
     </>
   );
 }

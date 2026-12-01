@@ -9,7 +9,8 @@ import { useEffect, useRef } from "react";
 // - Los controles con `data-envio-automatico` (Venta | Alquiler, el orden)
 //   aplican el filtro apenas cambian.
 // - Los desplegables (`<details data-desplegable>`) se comportan como menús:
-//   abrir uno cierra los otros, y un clic afuera o Esc lo cierra.
+//   abrir uno cierra los otros, y un clic afuera o Esc lo cierra (ese clic no
+//   activa nada más).
 //
 // Se monta adentro del `<form>` y lo encuentra subiendo por el DOM.
 export function MejorasDelFiltro() {
@@ -34,9 +35,18 @@ export function MejorasDelFiltro() {
       const d = evento.target as HTMLDetailsElement;
       if (d.matches("details[data-desplegable]") && d.open) cerrar(d);
     };
+    // Un clic afuera de un desplegable abierto SOLO lo cierra: se corta en la
+    // fase de captura para que no active lo que hay debajo (un link, una
+    // tarjeta). Recién el clic siguiente interactúa con la página.
     const alClic = (evento: MouseEvent) => {
       const abierto = desplegables().find((d) => d.open);
-      if (abierto && !abierto.contains(evento.target as Node)) abierto.open = false;
+      if (!abierto || abierto.contains(evento.target as Node)) return;
+      // Pasar de un desplegable a otro abre el nuevo de una (el `toggle`
+      // cierra el anterior): no se gasta un clic en cerrar.
+      if ((evento.target as Element).closest?.("details[data-desplegable] > summary")) return;
+      abierto.open = false;
+      evento.preventDefault();
+      evento.stopPropagation();
     };
     const alTecla = (evento: KeyboardEvent) => {
       if (evento.key !== "Escape") return;
@@ -48,12 +58,12 @@ export function MejorasDelFiltro() {
 
     form.addEventListener("change", alCambiar);
     form.addEventListener("toggle", alAbrir, true);
-    document.addEventListener("click", alClic);
+    document.addEventListener("click", alClic, true);
     document.addEventListener("keydown", alTecla);
     return () => {
       form.removeEventListener("change", alCambiar);
       form.removeEventListener("toggle", alAbrir, true);
-      document.removeEventListener("click", alClic);
+      document.removeEventListener("click", alClic, true);
       document.removeEventListener("keydown", alTecla);
     };
   }, []);

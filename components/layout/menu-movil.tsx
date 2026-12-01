@@ -2,20 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
-import { FONDO_DE_PANEL } from "@/components/ui/estilos";
+import { Capa, cerrarCapa } from "@/components/ui/capa";
 import { IconoCerrar, IconoMenu } from "@/components/ui/iconos";
 
-// El menú de mobile y tablet: un `popover` nativo que baja desde arriba.
+// El menú de mobile y tablet: baja desde arriba, dentro de una `Capa`.
 //
-// Por qué popover y no un `<details>` (como era): el popover va en la capa
-// superior del navegador, ENCIMA de todo — con `<details>` el menú quedaba
-// debajo de la barra de filtros fija del catálogo, que tapaba los links. Y
-// además cierra solo con un clic afuera o Esc, y su `::backdrop` oscurece y
-// desenfoca lo de atrás. Abre y cierra sin JavaScript.
+// Por qué una capa y no un `<details>` (como era): va en la capa superior del
+// navegador, ENCIMA de todo — con `<details>` el menú quedaba debajo de la
+// barra de filtros fija del catálogo, que tapaba los links. Y un clic afuera
+// lo cierra sin activar lo que hay debajo (ver Capa).
 //
-// Lo único que necesita JS es cerrarlo al tocar un link: la navegación de
-// Next no recarga la página, así que el menú quedaría abierto.
+// Al tocar un link se cierra a mano: la navegación de Next no recarga la
+// página, así que el menú quedaría abierto.
 
 const ID = "menu-movil";
 
@@ -27,8 +25,7 @@ export function MenuMovil({
   // El link de WhatsApp ya resuelto (ver EnlaceDeWhatsapp): es de servidor.
   whatsapp: React.ReactNode;
 }) {
-  const panel = useRef<HTMLDivElement>(null);
-  const cerrar = () => panel.current?.hidePopover();
+  const cerrar = () => cerrarCapa(ID);
 
   return (
     <>
@@ -36,14 +33,11 @@ export function MenuMovil({
         <IconoMenu className="size-5.5" />
       </button>
 
-      <div
-        ref={panel}
+      <Capa
         id={ID}
-        popover="auto"
-        aria-label="Menú"
-        // Baja desde arriba y ocupa el ancho; el resto de la pantalla queda
-        // detrás del fondo oscuro, que al tocarlo cierra el menú.
-        className={`fixed inset-x-0 top-0 bottom-auto m-0 h-auto max-h-dvh w-full max-w-none overflow-y-auto border-0 bg-surface p-0 text-ink shadow-popover ${FONDO_DE_PANEL}`}
+        etiqueta="Menú"
+        posicion="arriba"
+        panel="max-h-dvh w-full overflow-y-auto bg-surface shadow-popover"
       >
         <div className="flex h-15 items-center justify-between border-b border-line pr-1 pl-4">
           <Link href="/" onClick={cerrar} aria-label="Nazar Propiedades, ir al inicio">
@@ -70,7 +64,7 @@ export function MenuMovil({
             <li onClick={cerrar}>{whatsapp}</li>
           </ul>
         </nav>
-      </div>
+      </Capa>
     </>
   );
 }
