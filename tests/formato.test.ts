@@ -9,6 +9,7 @@ import {
   formatearPrecio,
   formatearPrecioPorMes,
   partesDelPrecio,
+  formatearPrecioCorto,
   formatearPublicacion,
   formatearSuperficie,
   formatearValorDeAtributo,
@@ -87,6 +88,19 @@ describe("precio por mes", () => {
 
   it("sin precio no se agrega 'por mes': 'Consultar precio por mes' no se entiende", () => {
     expect(formatearPrecioPorMes(ars(0), "rent")).toBe(PRECIO_SIN_VALOR);
+  });
+});
+
+describe("precio corto (pines del mapa)", () => {
+  it.each([
+    [usd(845000), "USD 845K"],
+    [usd(1250000), "USD 1,3M"],
+    [usd(1200000), "USD 1,2M"],
+    [ars(450000), "$ 450K"],
+    [ars(950), "$ 950"],
+    [usd(0), "Consultar"],
+  ])("%o → %s", (money, esperado) => {
+    expect(formatearPrecioCorto(money)).toBe(esperado);
   });
 });
 

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { cargarPagina, propiedadesFavoritas } from "@/lib/actions/listado";
+import { cargarPagina, propiedadesPorIds } from "@/lib/actions/listado";
 import { resetConfigCache } from "@/lib/config";
 import { searchListings } from "@/lib/data/queries";
 
@@ -36,17 +36,17 @@ describe("cargarPagina", () => {
   });
 });
 
-describe("propiedadesFavoritas", () => {
+describe("propiedadesPorIds", () => {
   it("descarta ids inválidos y lo que no es una lista", async () => {
-    expect(await propiedadesFavoritas([-1, 0, 1.5])).toEqual([]);
-    expect(await propiedadesFavoritas("1,2" as unknown as number[])).toEqual([]);
+    expect(await propiedadesPorIds([-1, 0, 1.5])).toEqual([]);
+    expect(await propiedadesPorIds("1,2" as unknown as number[])).toEqual([]);
   });
 
   it("respeta el orden en que se guardaron y omite las que no existen", async () => {
     const todas = await searchListings({}, { page: 1, limit: 12 });
     if (!todas.ok || todas.data.items.length < 2) return;
     const [a, b] = todas.data.items;
-    const favoritas = await propiedadesFavoritas([b.id, 999999, a.id]);
+    const favoritas = await propiedadesPorIds([b.id, 999999, a.id]);
     expect(favoritas.map((p) => p.id)).toEqual([b.id, a.id]);
   });
 });

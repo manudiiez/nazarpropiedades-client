@@ -10,6 +10,7 @@ import type { Facets } from "@/lib/domain";
 const facets: Facets = {
   total: 10,
   priceRange: {} as Facets["priceRange"],
+  features: [],
   conditions: [
     { value: "sale", label: "Venta", count: 8 },
     { value: "rent", label: "Alquiler", count: 0 },

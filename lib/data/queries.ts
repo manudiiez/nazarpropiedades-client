@@ -5,6 +5,7 @@ import type {
   Listing,
   ListingFilters,
   ListingSummary,
+  MapPoint,
   NewInquiry,
   Page,
   PageRequest,
@@ -64,6 +65,17 @@ export async function getListingsByIds(ids: number[]): Promise<ListingSummary[]>
   const validos = ids.filter((id) => Number.isInteger(id) && id > 0);
   if (validos.length === 0) return [];
   return attemptOr("getListingsByIds", [], () => listingsRepository().getByIds(validos));
+}
+
+// Los puntos del mapa de la búsqueda. DataResult y no `attemptOr`: el mapa
+// tiene que poder decir "no pudimos cargarlo", que no es lo mismo que "ninguna
+// de estas propiedades muestra su ubicación".
+export async function getMapPoints(filters: ListingFilters = {}): Promise<DataResult<MapPoint[]>> {
+  return attempt("getMapPoints", async () => {
+    const catalog = await catalogsRepository().getCatalog();
+    validateFilters(filters, catalog);
+    return listingsRepository().getMapPoints(filters);
+  });
 }
 
 export async function getCatalog(): Promise<DataResult<Catalog>> {

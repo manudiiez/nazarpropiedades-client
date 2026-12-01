@@ -83,6 +83,24 @@ export interface ListingSummary extends ListingBase {
   keyAttributes: KeyAttributes;
   // null mientras el worker de imágenes no terminó de procesar.
   coverPhoto: Photo | null;
+  // Solo las fotos que el sitio puede mostrar (las procesadas). `null` si la
+  // API no lo mandó.
+  photoCount: number | null;
+}
+
+// Un punto del mapa del catálogo (`GET /public/listings/map`). La API decide
+// la privacidad: con `approx` la coordenada ya viene desplazada dentro de
+// `range` metros y la real no sale nunca. Una propiedad sin mapa no viene.
+export interface MapPoint {
+  id: number;
+  latitude: number;
+  longitude: number;
+  precision: "exact" | "approx";
+  // Radio en metros del área, solo con `approx`.
+  range: number | null;
+  price: Money;
+  propertyType: string;
+  condition: Condition;
 }
 
 // Lo que devuelve el detalle.

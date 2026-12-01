@@ -126,6 +126,24 @@ export function SeccionDormitorios({ datos, titulo = true }: { datos: DatosDelFi
   return titulo ? <Grupo titulo="Dormitorios">{pildoras}</Grupo> : pildoras;
 }
 
+// Apto crédito, mascotas, servicios… Salen de facets (con conteo; vienen
+// todas aunque tengan 0) y, si facets falla, del catálogo. Sin lista propia.
+export function SeccionCaracteristicas({ datos }: { datos: DatosDelFiltro }) {
+  const { facets, catalog, filtros } = datos;
+  const entradas = facets !== null && facets.features.length > 0 ? facets.features : catalog.features;
+  if (entradas === undefined || entradas.length === 0) return null;
+  const opciones = entradas.map((e) => ({
+    valor: e.value,
+    etiqueta: e.label,
+    count: "count" in e ? (e.count as number) : null,
+  }));
+  return (
+    <Grupo titulo="Características">
+      <Pildoras nombre={PARAMS.caracteristicas} opciones={opciones} elegidas={filtros.features ?? []} />
+    </Grupo>
+  );
+}
+
 // Lo que en desktop va en "Más filtros". En mobile, todo va al panel.
 export function SeccionesExtra({ datos }: { datos: DatosDelFiltro }) {
   const { filtros, catalog } = datos;
@@ -161,12 +179,37 @@ export function SeccionesExtra({ datos }: { datos: DatosDelFiltro }) {
           elegidas={[filtros.gatedCommunity === undefined ? "" : filtros.gatedCommunity ? "si" : "no"]}
         />
       </Grupo>
-      <Grupo titulo="Superficie total (m²)">
-        <div className="grid grid-cols-2 gap-2.5">
-          <Numero nombre={PARAMS.superficieMin} etiqueta="Mínima" valor={filtros.totalAreaMin} placeholder="Mín. m²" />
-          <Numero nombre={PARAMS.superficieMax} etiqueta="Máxima" valor={filtros.totalAreaMax} placeholder="Máx. m²" />
+      <div className="grid gap-6.5 md:grid-cols-2 md:gap-5">
+        <Grupo titulo="Superficie cubierta (m²)">
+          <div className="grid grid-cols-2 gap-2">
+            <Numero nombre={PARAMS.cubiertaMin} etiqueta="Mínima" valor={filtros.coveredAreaMin} placeholder="Mín. m²" />
+            <Numero nombre={PARAMS.cubiertaMax} etiqueta="Máxima" valor={filtros.coveredAreaMax} placeholder="Máx. m²" />
+          </div>
+        </Grupo>
+        <Grupo titulo="Superficie total (m²)">
+          <div className="grid grid-cols-2 gap-2">
+            <Numero nombre={PARAMS.superficieMin} etiqueta="Mínima" valor={filtros.totalAreaMin} placeholder="Mín. m²" />
+            <Numero nombre={PARAMS.superficieMax} etiqueta="Máxima" valor={filtros.totalAreaMax} placeholder="Máx. m²" />
+          </div>
+        </Grupo>
+      </div>
+      <Grupo titulo="Expensas máximas">
+        {/* Una propiedad sin expensas siempre entra: el filtro es "hasta",
+            no "tiene". La moneda por defecto es la de la API: pesos. */}
+        <div className="flex flex-col gap-2.5 md:flex-row md:items-end">
+          <Segmentado
+            etiqueta="Moneda de las expensas"
+            nombre={PARAMS.expensasMoneda}
+            elegida={EN_URL.moneda(filtros.expensesCurrency ?? "ARS")}
+            opciones={[
+              { valor: EN_URL.moneda("ARS"), etiqueta: "ARS $" },
+              { valor: EN_URL.moneda("USD"), etiqueta: "USD" },
+            ]}
+          />
+          <Numero nombre={PARAMS.expensasMax} etiqueta="Hasta" valor={filtros.expensesMax} placeholder="Sin límite" />
         </div>
       </Grupo>
+      <SeccionCaracteristicas datos={datos} />
       {secciones.map((seccion) => (
         <Grupo key={seccion ?? "otras"} titulo={etiquetaDeSeccion(seccion)}>
           <Pildoras

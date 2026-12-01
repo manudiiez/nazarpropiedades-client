@@ -141,8 +141,11 @@ export function filtrosEnElPanel(filtros: ListingFilters, todo: boolean): number
     filtros.garageCapacity?.length,
     filtros.age?.length,
     filtros.amenities?.length,
+    filtros.features?.length,
     filtros.gatedCommunity === undefined ? 0 : 1,
     filtros.totalAreaMin === undefined && filtros.totalAreaMax === undefined ? 0 : 1,
+    filtros.coveredAreaMin === undefined && filtros.coveredAreaMax === undefined ? 0 : 1,
+    filtros.expensesMax === undefined ? 0 : 1,
   ];
   const principales = todo
     ? [

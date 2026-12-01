@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { BOTON } from "@/components/ui/estilos";
 import { IconoCerrar, IconoCorazon } from "@/components/ui/iconos";
-import { propiedadesFavoritas } from "@/lib/actions/listado";
+import { propiedadesPorIds } from "@/lib/actions/listado";
 import type { ListingSummary } from "@/lib/domain";
 import {
   partesDelPrecio,
@@ -110,7 +110,7 @@ function Favoritos({ alCerrar }: { alCerrar: () => void }) {
 
   useEffect(() => {
     if (favoritos.length === 0) return;
-    empezar(async () => setPropiedades(await propiedadesFavoritas(favoritos)));
+    empezar(async () => setPropiedades(await propiedadesPorIds(favoritos)));
     // `clave` resume `favoritos`: se vuelve a pedir solo si cambió la lista.
   }, [clave]); // eslint-disable-line react-hooks/exhaustive-deps
 

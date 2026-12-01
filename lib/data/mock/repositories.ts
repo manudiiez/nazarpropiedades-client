@@ -8,6 +8,7 @@ import {
   type Listing,
   type ListingFilters,
   type ListingSummary,
+  type MapPoint,
   type NewInquiry,
   type Page,
   type PageRequest,
@@ -16,8 +17,8 @@ import type { CatalogsRepository } from "../catalogs-repository";
 import type { InquiriesRepository } from "../inquiries-repository";
 import type { ListingsRepository } from "../listings-repository";
 import { buildLabelIndex } from "../http/label-index";
-import { mapCatalog, mapFacets, mapInquiry, mapListing, mapListingSummary } from "../http/mappers";
-import { matchesFilters, sortListings, type RawListing } from "./filtering";
+import { mapCatalog, mapFacets, mapInquiry, mapListing, mapListingSummary, mapMapPoints } from "../http/mappers";
+import { matchesFilters, puntoPublicado, sortListings, type RawListing } from "./filtering";
 import catalogFixture from "./fixtures/catalog.json";
 import listingsFixture from "./fixtures/listings.json";
 
@@ -52,9 +53,15 @@ function paginate<T>(items: T[], page: PageRequest): Page<T> {
   };
 }
 
+// Las fixtures tienen la forma del detalle: `photo_count` se calcula como la
+// API, contando solo las fotos que tienen URL (las procesadas).
 function summary(raw: RawListing, path: string): ListingSummary {
-  return mapListingSummary(raw, path, LABELS);
+  const fotos = Array.isArray(raw.photos) ? raw.photos : [];
+  const photoCount = fotos.filter((f) => typeof f === "object" && f !== null && "url" in f && (f as RawListing).url).length;
+  return mapListingSummary({ ...raw, photo_count: photoCount }, path, LABELS);
 }
+
+const TOPE_DEL_MAPA = 500;
 
 function findRaw(id: number): RawListing | undefined {
   return RAW_LISTINGS.find((listing) => Number(listing.id) === id);
@@ -116,6 +123,25 @@ export function createMockListingsRepository(): ListingsRepository {
         .filter((raw): raw is RawListing => raw !== undefined && raw.status === "active")
         .map((raw, i) => summary(raw, `mock.batch[${i}]`));
     },
+
+    async getMapPoints(filters: ListingFilters): Promise<MapPoint[]> {
+      const puntos = RAW_LISTINGS.filter((listing) => matchesFilters(listing, filters))
+        .map((listing) => ({ listing, punto: puntoPublicado(listing) }))
+        .filter(({ punto }) => punto !== null)
+        .slice(0, TOPE_DEL_MAPA)
+        .map(({ listing, punto }) => ({
+          id: listing.id,
+          latitude: punto!.latitude,
+          longitude: punto!.longitude,
+          precision: punto!.precision,
+          map_range: punto!.range,
+          price: listing.price,
+          currency: listing.currency,
+          property_type: listing.property_type,
+          condition: listing.condition,
+        }));
+      return mapMapPoints(puntos, "mock.map");
+    },
   };
 }
 
@@ -132,6 +158,7 @@ export function createMockCatalogsRepository(): CatalogsRepository {
         conditions: pedidas.has("conditions") ? CATALOG.conditions : undefined,
         currencies: pedidas.has("currencies") ? CATALOG.currencies : undefined,
         amenities: pedidas.has("amenities") ? CATALOG.amenities : undefined,
+        features: pedidas.has("features") ? CATALOG.features : undefined,
       };
     },
 
@@ -149,6 +176,17 @@ export function createMockCatalogsRepository(): CatalogsRepository {
       const conditions = (CATALOG.conditions ?? []).map((entry) => ({
         ...entry,
         count: contar((listing) => listing.condition === entry.value),
+      }));
+
+      // Las características también vienen todas, con count 0.
+      const features = (CATALOG.features ?? []).map((entry) => ({
+        value: entry.value,
+        label: entry.label,
+        count: contar((listing) => {
+          const attributes = Array.isArray(listing.attributes) ? (listing.attributes as RawListing[]) : [];
+          const valor = attributes.find((a) => a.key === entry.value)?.value;
+          return valor === true || String(valor).toLowerCase() === "true";
+        }),
       }));
 
       // Las ubicaciones, solo donde hay algo publicado.
@@ -189,6 +227,7 @@ export function createMockCatalogsRepository(): CatalogsRepository {
         provinces,
         property_types: propertyTypes,
         conditions,
+        features,
         price_range: Object.fromEntries(
           Object.entries(priceRange).map(([currency, bounds]) => [
             currency,

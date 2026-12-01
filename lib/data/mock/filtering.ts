@@ -108,6 +108,59 @@ function matchesAddress(listing: RawListing, query: string): boolean {
     .some((value) => normalizar(value).includes(needle));
 }
 
+// La coordenada que la API publica, con la misma regla de privacidad:
+// - sin `show_map` o sin coordenada: no hay punto;
+// - `exact`: la real;
+// - `radius`: desplazada de forma determinística dentro del radio (nunca a
+//   menos de 0,35 del radio del centro). La API usa SHA-256 del id; acá
+//   alcanza con algo determinístico, porque lo que importa es que el mock
+//   nunca exponga la real en modo área.
+export interface PuntoPublicado {
+  latitude: number;
+  longitude: number;
+  precision: "exact" | "approx";
+  range: number | null;
+}
+
+const RADIO_POR_DEFECTO = 500;
+const METROS_POR_GRADO = 111_320;
+
+export function puntoPublicado(listing: RawListing): PuntoPublicado | null {
+  if (listing.show_map !== true) return null;
+  const lat = num(listing.latitude);
+  const lng = num(listing.longitude);
+  if (lat === null || lng === null) return null;
+  if (listing.map_mode === "exact") return { latitude: lat, longitude: lng, precision: "exact", range: null };
+
+  const rango = num(listing.map_range);
+  const radio = rango === null || rango <= 0 ? RADIO_POR_DEFECTO : rango;
+  const id = num(listing.id) ?? 0;
+  const angulo = (id * 137.508 * Math.PI) / 180;
+  const distancia = radio * (0.35 + ((id * 7) % 10) / 20);
+  return {
+    latitude: lat + (distancia * Math.sin(angulo)) / METROS_POR_GRADO,
+    longitude: lng + (distancia * Math.cos(angulo)) / (METROS_POR_GRADO * Math.cos((lat * Math.PI) / 180)),
+    precision: "approx",
+    range: radio,
+  };
+}
+
+// Las características son atributos booleanos ("True" como en Python).
+function tieneCaracteristica(listing: RawListing, key: string): boolean {
+  const value = attr(listing, key);
+  return value === true || (typeof value === "string" && ["true", "si", "1"].includes(value.trim().toLowerCase()));
+}
+
+// Sin expensas siempre pasa; con expensas sin monto cargado, no. Se compara
+// en la moneda pedida (ARS por defecto, como la API), sin convertir.
+function matchesExpenses(listing: RawListing, max: number, currency: string): boolean {
+  if (listing.has_expenses !== true) return true;
+  const monto = num(listing.expenses);
+  if (monto === null) return false;
+  if ((listing.expenses_currency ?? "ARS") !== currency) return false;
+  return monto <= max;
+}
+
 function inRange(value: number | null, min?: number, max?: number): boolean {
   if (value === null) return min === undefined && max === undefined;
   if (min !== undefined && value < min) return false;
@@ -137,6 +190,28 @@ export function matchesFilters(listing: RawListing, filters: ListingFilters): bo
     }
   }
 
+  if (filters.coveredAreaMin !== undefined || filters.coveredAreaMax !== undefined) {
+    if (!inRange(num(attr(listing, "covered_area")), filters.coveredAreaMin, filters.coveredAreaMax)) {
+      return false;
+    }
+  }
+
+  if (filters.expensesMax !== undefined) {
+    if (!matchesExpenses(listing, filters.expensesMax, filters.expensesCurrency ?? "ARS")) return false;
+  }
+
+  if (filters.features?.length && !filters.features.every((f) => tieneCaracteristica(listing, f))) return false;
+
+  // El área se compara contra la coordenada PUBLICADA: si fuera la real,
+  // achicando el rectángulo se podría recuperar la dirección exacta.
+  if (filters.area !== undefined) {
+    const punto = puntoPublicado(listing);
+    if (punto === null) return false;
+    const { latMin, latMax, lngMin, lngMax } = filters.area;
+    if (punto.latitude < latMin || punto.latitude > latMax) return false;
+    if (punto.longitude < lngMin || punto.longitude > lngMax) return false;
+  }
+
   if (filters.bedrooms?.length && !matchesCount(num(attr(listing, "bedrooms")), filters.bedrooms, 5)) return false;
   if (filters.bathrooms?.length && !matchesCount(num(attr(listing, "bathrooms")), filters.bathrooms, 5)) return false;
   if (filters.garageCapacity?.length && !matchesGarage(listing, filters.garageCapacity)) return false;
@@ -162,6 +237,13 @@ export function sortListings(listings: RawListing[], sort: ListingSort = "recien
       return copia.sort((a, b) => (num(a.price) ?? 0) - (num(b.price) ?? 0));
     case "mayor_precio":
       return copia.sort((a, b) => (num(b.price) ?? 0) - (num(a.price) ?? 0));
+    // Las que no tienen superficie cargada, al final.
+    case "mayor_superficie":
+      return copia.sort(
+        (a, b) =>
+          (num(attr(b, "total_area")) ?? Number.NEGATIVE_INFINITY) -
+          (num(attr(a, "total_area")) ?? Number.NEGATIVE_INFINITY),
+      );
     case "reciente":
     default:
       return copia.sort(

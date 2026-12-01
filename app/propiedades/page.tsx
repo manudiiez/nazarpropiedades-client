@@ -8,11 +8,12 @@ import { AvisoDeDescartados } from "@/components/propiedades/aviso-de-descartado
 import { EsqueletoDeResultados } from "@/components/propiedades/esqueleto-de-resultados";
 import { BarraDeFiltros } from "@/components/propiedades/filtros/barra-de-filtros";
 import { FiltrosAplicados } from "@/components/propiedades/filtros-aplicados";
+import { VistaDeResultados } from "@/components/propiedades/mapa/vista-de-resultados";
 import { OrdenDelListado } from "@/components/propiedades/orden-del-listado";
 import { PaginaFueraDeRango } from "@/components/propiedades/pagina-fuera-de-rango";
 import { Resultados } from "@/components/propiedades/resultados";
 import { SinResultados } from "@/components/propiedades/sin-resultados";
-import { searchListings } from "@/lib/data/queries";
+import { getMapPoints, searchListings } from "@/lib/data/queries";
 import type { ListingFilters } from "@/lib/domain";
 import { PARAMS, filtrosAplicados, searchParamsDesdeFiltros, urlDelListado } from "@/lib/filters";
 import { pluralizar } from "@/lib/format";
@@ -32,9 +33,8 @@ import { resolverConsulta, type Consulta } from "./consulta";
 // la búsqueda). `resolverConsulta` se llama una vez y la MISMA promesa va a
 // los tres: el parseo y las lecturas del catálogo no se repiten.
 //
-// TODO(mapa): el diseño muestra la lista al 60% y un mapa con los precios al
-// 40%. Espera a que la API exponga las coordenadas en el listado (pedido a la
-// sesión de la API); mientras, la grilla ocupa todo el ancho.
+// El mapa (desktop: al 40%, fijo; mobile: con el botón Mapa) muestra TODA la
+// búsqueda, no la página: `getMapPoints` lee `GET /public/listings/map`.
 
 // El título refleja los filtros ("Casa en venta en Chacras de Coria"), y las
 // combinaciones profundas van con `noindex, follow`: miles de URLs casi
@@ -133,7 +133,9 @@ function resumenDeFiltros(filtros: ListingFilters, catalog: Consulta["catalog"])
 
 async function SeccionDeResultados({ consulta }: { consulta: Promise<Consulta> }) {
   const { filtros, pagina, catalog, monedaForzada, descartados } = await consulta;
-  const resultado = await searchListings(filtros, pagina);
+  // En paralelo y con caché los dos: la lista de la página y los puntos de
+  // TODA la búsqueda para el mapa.
+  const [resultado, puntos] = await Promise.all([searchListings(filtros, pagina), getMapPoints(filtros)]);
 
   // La búsqueda falló (API caída, timeout, payload roto). Los filtros siguen
   // arriba: el visitante puede cambiar la búsqueda sin perder lo que escribió.
@@ -145,6 +147,38 @@ async function SeccionDeResultados({ consulta }: { consulta: Promise<Consulta> }
   const resumen = resumenDeFiltros(filtros, catalog);
   const query = searchParamsDesdeFiltros(filtros);
   query.delete(PARAMS.pagina);
+
+  const encabezado = (
+    <h1 className="text-title-sm font-medium tracking-tight lg:text-title">
+      {items.length === 0 && total === 0 ? titulo : tituloConTotal(titulo, total)}
+    </h1>
+  );
+
+  const lista =
+    items.length === 0 ? (
+      // Vacío por dos razones distintas, y confundirlas miente: si hay
+      // resultados pero no en esta página (`?pagina=99`), "no encontramos" es
+      // falso.
+      total > 0 ? (
+        <PaginaFueraDeRango filtros={filtros} totalPages={totalPages} />
+      ) : (
+        <SinResultados filtros={filtros} catalog={catalog} titulo={titulo} url={url} resumen={resumen} />
+      )
+    ) : (
+      <Resultados
+        iniciales={items}
+        query={query.toString()}
+        pagina={page}
+        tamaño={pagina.limit}
+        total={total}
+        totalPages={totalPages}
+        urlSiguiente={urlDelListado(filtros, page + 1)}
+      />
+    );
+
+  // Sin resultados no hay nada que mostrar en el mapa, salvo que la búsqueda
+  // sea por área: ahí el mapa es la forma de buscar en otra parte.
+  const conMapa = items.length > 0 || filtros.area !== undefined;
 
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
@@ -158,39 +192,32 @@ async function SeccionDeResultados({ consulta }: { consulta: Promise<Consulta> }
         enUnaLinea
       />
 
-      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-4">
-        <h1 className="text-title-sm font-medium tracking-tight lg:text-title">
-          {items.length === 0 && total === 0 ? titulo : tituloConTotal(titulo, total)}
-        </h1>
-        {items.length === 0 ? null : (
-          <div className="flex items-start justify-between gap-2.5 md:justify-end">
-            <OrdenDelListado filtros={filtros} monedaForzada={monedaForzada} />
-            <GuardarBusqueda id="guardar-busqueda" url={url} titulo={titulo} resumen={resumen} />
-          </div>
-        )}
-      </div>
-
-      {items.length === 0 ? (
-        // Vacío por dos razones distintas, y confundirlas miente: si hay
-        // resultados pero no en esta página (`?pagina=99`), "no encontramos"
-        // es falso.
-        total > 0 ? (
-          <PaginaFueraDeRango filtros={filtros} totalPages={totalPages} />
-        ) : (
-          <SinResultados filtros={filtros} catalog={catalog} titulo={titulo} url={url} resumen={resumen} />
-        )
-      ) : (
-        <Resultados
-          // La búsqueda nueva reinicia lo que "Cargar más" había sumado.
+      {conMapa ? (
+        <VistaDeResultados
+          // Una búsqueda nueva remonta la vista: reinicia "Cargar más", la
+          // selección y el mapa.
           key={`${query.toString()}|${page}`}
-          iniciales={items}
+          encabezado={encabezado}
+          acciones={
+            items.length === 0 ? null : (
+              <>
+                <OrdenDelListado filtros={filtros} monedaForzada={monedaForzada} />
+                <GuardarBusqueda id="guardar-busqueda" url={url} titulo={titulo} resumen={resumen} />
+              </>
+            )
+          }
+          lista={lista}
+          puntos={puntos.ok ? puntos.data : []}
+          falla={puntos.ok ? null : "No pudimos cargar el mapa. La lista está completa."}
           query={query.toString()}
-          pagina={page}
-          tamaño={pagina.limit}
+          area={filtros.area}
           total={total}
-          totalPages={totalPages}
-          urlSiguiente={urlDelListado(filtros, page + 1)}
         />
+      ) : (
+        <>
+          {encabezado}
+          {lista}
+        </>
       )}
     </div>
   );

@@ -5,6 +5,7 @@ import { useRef, useState, useTransition } from "react";
 import { cargarPagina } from "@/lib/actions/listado";
 import type { ListingSummary } from "@/lib/domain";
 import { formatearEntero } from "@/lib/format";
+import { useSeleccion } from "./mapa/seleccion";
 import { TarjetaDePropiedad } from "./tarjeta-de-propiedad";
 
 // La grilla de resultados con "Cargar más": suma la página siguiente debajo,
@@ -47,6 +48,7 @@ export function Resultados({
   const [aviso, setAviso] = useState("");
   const [cargando, empezar] = useTransition();
   const lista = useRef<HTMLUListElement>(null);
+  const { resaltada, resaltar } = useSeleccion();
 
   const desde = (pagina - 1) * tamaño + 1;
   const hasta = desde + items.length - 1;
@@ -79,9 +81,20 @@ export function Resultados({
 
   return (
     <div className="flex flex-col">
-      <ul ref={lista} className="grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+      {/* Con el mapa al costado (`data-vista="mapa"` en VistaDeResultados)
+          la lista tiene el 60% del ancho: dos columnas. */}
+      <ul
+        ref={lista}
+        className="grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4 lg:group-data-[vista=mapa]/vista:grid-cols-2"
+      >
         {items.map((listing) => (
-          <li key={listing.id}>
+          <li
+            key={listing.id}
+            // El mouse sobre la tarjeta resalta su pin, y al revés.
+            onMouseEnter={() => resaltar(listing.id)}
+            onMouseLeave={() => resaltar(null)}
+            className={resaltada === listing.id ? "outline-1 outline-ink" : ""}
+          >
             <TarjetaDePropiedad listing={listing} />
           </li>
         ))}

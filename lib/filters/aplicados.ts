@@ -181,6 +181,25 @@ export function filtrosAplicados(
     labelFor(labels.amenities, valor),
   );
 
+  deLista("features", PARAMS.caracteristicas, "Característica", filtros.features, (valor) =>
+    labelFor(labels.features, valor),
+  );
+  if (filtros.coveredAreaMin !== undefined) {
+    agregar(PARAMS.cubiertaMin, "Cubierta desde", formatearSuperficie(filtros.coveredAreaMin) ?? "", sinClave(filtros, "coveredAreaMin"));
+  }
+  if (filtros.coveredAreaMax !== undefined) {
+    agregar(PARAMS.cubiertaMax, "Cubierta hasta", formatearSuperficie(filtros.coveredAreaMax) ?? "", sinClave(filtros, "coveredAreaMax"));
+  }
+  if (filtros.expensesMax !== undefined) {
+    // Quitar el monto quita también la moneda: sola no filtra nada.
+    const sinExpensas = sinClave(sinClave(filtros, "expensesMax"), "expensesCurrency");
+    const moneda = filtros.expensesCurrency ?? "ARS";
+    agregar(PARAMS.expensasMax, "Expensas hasta", `${prefijoDeMoneda(moneda)} ${formatearEntero(filtros.expensesMax)}`, sinExpensas);
+  }
+  if (filtros.area !== undefined) {
+    agregar(PARAMS.area, "Mapa", "Zona del mapa", sinClave(filtros, "area"));
+  }
+
   const direccion = filtros.addressQuery?.trim();
   if (direccion !== undefined && direccion !== "") {
     agregar(PARAMS.direccion, "Dirección o barrio", direccion, sinClave(filtros, "addressQuery"));

@@ -10,9 +10,20 @@ export const AGE_RANGES = ["brand_new", "1-5", "6-10", "11-20", "over-20"] as co
 
 export type AgeRange = (typeof AGE_RANGES)[number];
 
-export const LISTING_SORTS = ["reciente", "menor_precio", "mayor_precio"] as const;
+// `mayor_superficie` ordena por superficie total descendente; las que no la
+// tienen cargada van al final.
+export const LISTING_SORTS = ["reciente", "menor_precio", "mayor_precio", "mayor_superficie"] as const;
 
 export type ListingSort = (typeof LISTING_SORTS)[number];
+
+// Un rectángulo del mapa ("Buscar en esta zona"). La API compara contra la
+// coordenada PUBLICADA, no la real: con el modo área, la real nunca sale.
+export interface MapArea {
+  latMin: number;
+  latMax: number;
+  lngMin: number;
+  lngMax: number;
+}
 
 // Los valores respaldados por el catálogo van como `string`, no como unions:
 // son 16 tipos de propiedad, 44 amenities y 215 zonas, cambian sin avisar, y el
@@ -33,6 +44,12 @@ export interface ListingFilters {
   priceMax?: number;
   totalAreaMin?: number;
   totalAreaMax?: number;
+  coveredAreaMin?: number;
+  coveredAreaMax?: number;
+  // Una propiedad SIN expensas siempre pasa; una con expensas sin monto
+  // cargado, no. La moneda por defecto en la API es ARS.
+  expensesMax?: number;
+  expensesCurrency?: Currency;
   bedrooms?: RoomCount[];
   bathrooms?: RoomCount[];
   garageCapacity?: GarageCount[];
@@ -41,8 +58,12 @@ export interface ListingFilters {
   age?: AgeRange[];
   // Se combinan con AND: la propiedad tiene que tener todas.
   amenities?: string[];
+  // Características (apto crédito, mascotas, servicios…). Valores del
+  // catálogo (`features`), AND entre ellas como las amenities.
+  features?: string[];
   // La API lo busca SOLO en barrio/calle y dirección completa, no en título ni
   // descripción. El campo de la UI tiene que decir "dirección o barrio".
   addressQuery?: string;
+  area?: MapArea;
   sort?: ListingSort;
 }

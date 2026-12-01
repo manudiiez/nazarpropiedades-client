@@ -46,6 +46,8 @@ export interface Facets {
   provinces: ProvinceFacet[];
   propertyTypes: FacetEntry[];
   conditions: FacetEntry[];
+  // Todas las características, con count 0 incluido (como tipos y operaciones).
+  features: FacetEntry[];
   priceRange: PriceRange;
   total: number;
 }

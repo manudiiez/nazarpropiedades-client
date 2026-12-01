@@ -24,6 +24,7 @@ const SOLO_VALOR = new Set<string>([
   PARAMS.zona,
   PARAMS.amenities,
   PARAMS.moneda,
+  PARAMS.area,
 ]);
 
 export function FiltrosAplicados({

@@ -44,9 +44,9 @@ export async function cargarPagina(query: string, pagina: number): Promise<Resul
   return { ok: true, items, total, totalPages };
 }
 
-// Las propiedades guardadas como favoritas, en el orden en que se guardaron.
-// Las que ya no están publicadas no vuelven de la API y desaparecen del panel.
-export async function propiedadesFavoritas(ids: number[]): Promise<ListingSummary[]> {
+// Propiedades por id, en el orden pedido: los favoritos guardados y la tarjeta
+// del pin elegido en el mapa. Las que ya no están publicadas no vuelven.
+export async function propiedadesPorIds(ids: number[]): Promise<ListingSummary[]> {
   if (!Array.isArray(ids)) return [];
   const validos = ids
     .filter((id) => Number.isInteger(id) && id > 0)

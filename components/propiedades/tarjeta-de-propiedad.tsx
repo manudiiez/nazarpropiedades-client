@@ -17,7 +17,6 @@ import {
 // Diseño: Claude Design, "Home 6b" (tarjeta de "Recién ingresadas"). Lo que el
 // diseño muestra y la API todavía no trae queda afuera, en vez de inventarlo:
 // - el corazón de favoritos (ver el TODO en `Encabezado`);
-// - "N fotos": el listado trae solo la portada, no la cantidad;
 // - las etiquetas "Reservada" / "Bajó de precio": no hay estado ni precio
 //   anterior en el contrato del listado.
 //
@@ -63,6 +62,13 @@ export function TarjetaDePropiedad({ listing }: { listing: ListingSummary }) {
               sizes={SIZES}
               className="object-cover transition-transform duration-500 group-hover:scale-103"
             />
+          )}
+          {/* Cuenta solo las fotos que se pueden mostrar: la galería abre con
+              las mismas que promete la tarjeta. */}
+          {listing.photoCount === null || listing.photoCount < 2 ? null : (
+            <span className="absolute right-2.5 bottom-2.5 bg-ink/72 px-2 py-1 text-caption text-white tabular-nums">
+              {listing.photoCount} fotos
+            </span>
           )}
         </div>
 
