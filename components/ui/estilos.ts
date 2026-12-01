@@ -32,3 +32,8 @@ export const LINK = "underline underline-offset-5 decoration-line-strong hover:t
 // Campos de formulario: borde cálido, sin radio, 54px de alto.
 export const CAMPO =
   "h-13.5 w-full min-w-0 border border-line bg-surface px-3.5 text-body text-ink placeholder:text-muted";
+
+// El fondo detrás de un menú, panel o modal abierto (`popover`): oscuro y
+// desenfocado, para que lo de atrás se lea como "no disponible" y el clic
+// afuera cierre. Todos los paneles usan este, así se sienten iguales.
+export const FONDO_DE_PANEL = "backdrop:bg-ink/60 backdrop:backdrop-blur-fondo";

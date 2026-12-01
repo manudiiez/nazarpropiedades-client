@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
-import { BOTON } from "@/components/ui/estilos";
+import { BOTON, FONDO_DE_PANEL } from "@/components/ui/estilos";
 import { IconoCerrar, IconoCheck, IconoGuardar } from "@/components/ui/iconos";
 import { useBusquedasGuardadas } from "./almacen";
 
@@ -64,7 +64,7 @@ export function GuardarBusqueda({
         popover="auto"
         role="dialog"
         aria-labelledby={`${id}-titulo`}
-        className="fixed inset-x-4 top-1/2 m-0 mx-auto max-w-120 -translate-y-1/2 border-0 bg-surface p-7 text-ink shadow-modal backdrop:bg-ink/50"
+        className={`fixed inset-x-4 top-1/2 m-0 mx-auto max-w-120 -translate-y-1/2 border-0 bg-surface p-7 text-ink shadow-modal ${FONDO_DE_PANEL}`}
       >
         {recienGuardada ? (
           <div className="flex flex-col items-center gap-3.5 text-center">

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { BOTON } from "@/components/ui/estilos";
+import { BOTON, FONDO_DE_PANEL } from "@/components/ui/estilos";
 import { IconoCerrar, IconoCorazon } from "@/components/ui/iconos";
 import { propiedadesPorIds } from "@/lib/actions/listado";
 import type { ListingSummary } from "@/lib/domain";
@@ -74,7 +74,7 @@ function Panel() {
       aria-labelledby={`${ID}-titulo`}
       // El popover trae márgenes y borde del navegador: se resetean y se pega
       // a la derecha, a toda la altura. En mobile ocupa todo el ancho.
-      className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-110 flex-col border-0 bg-surface p-0 text-ink shadow-drawer backdrop:bg-ink/50 open:flex"
+      className={`fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-110 flex-col border-0 bg-surface p-0 text-ink shadow-drawer open:flex ${FONDO_DE_PANEL}`}
     >
       <div className="flex items-center justify-between border-b border-line px-6 py-5">
         <h2 id={`${ID}-titulo`} className="text-title-sm font-medium">

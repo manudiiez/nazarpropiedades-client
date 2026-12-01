@@ -2,9 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { BotonGuardados } from "@/components/guardados/panel-de-guardados";
 import { BOTON } from "@/components/ui/estilos";
-import { IconoCerrar, IconoMenu } from "@/components/ui/iconos";
 import { urlDelListado } from "@/lib/filters";
 import { EnlaceDeWhatsapp } from "./enlace-de-whatsapp";
+import { MenuMovil } from "./menu-movil";
 
 // El header del sitio.
 //
@@ -17,9 +17,9 @@ import { EnlaceDeWhatsapp } from "./enlace-de-whatsapp";
 //
 // `activo` subraya la sección en la que se está (Comprar / Alquilar).
 //
-// El menú mobile es un `<details>`: abre y cierra sin JavaScript, y el
-// navegador ya le da el rol y el estado accesibles al `<summary>`. El corazón
-// abre los guardados del navegador (favoritos y búsquedas).
+// El menú mobile es un `popover` (ver MenuMovil): va encima de todo, también
+// de la barra de filtros fija del catálogo. El corazón abre los guardados del
+// navegador (favoritos y búsquedas).
 
 export type Seccion = "comprar" | "alquilar" | "propietarios" | "contacto";
 
@@ -75,40 +75,12 @@ export function Encabezado({
           <EnlaceDeWhatsapp className={BOTON.oscuroCompacto}>WhatsApp</EnlaceDeWhatsapp>
         </div>
 
-        <details className="group lg:hidden">
-          {/* `list-none` saca el triángulo en Chrome y Firefox; Safari usa su
-              propio pseudo-elemento, que no tiene utilidad de Tailwind. */}
-          <summary
-            className="flex size-11 cursor-pointer list-none items-center justify-center [&::-webkit-details-marker]:hidden"
-            aria-label="Menú"
-          >
-            <IconoMenu className="size-5.5 group-open:hidden" />
-            <IconoCerrar className="hidden size-5.5 group-open:block" />
-          </summary>
-          <nav
-            aria-label="Principal"
-            className="absolute inset-x-0 top-full z-30 mt-2 bg-surface px-3.5 py-2 shadow-popover"
-          >
-            <ul className="flex flex-col divide-y divide-line-soft text-lead">
-              {NAVEGACION.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={item.seccion === activo ? "page" : undefined}
-                    className="flex h-13.5 items-center hover:text-accent aria-[current=page]:font-medium"
-                  >
-                    {item.etiqueta}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <EnlaceDeWhatsapp className="flex h-13.5 items-center hover:text-accent">
-                  WhatsApp
-                </EnlaceDeWhatsapp>
-              </li>
-            </ul>
-          </nav>
-        </details>
+        <MenuMovil
+          enlaces={NAVEGACION.map((item) => ({ ...item, actual: item.seccion === activo }))}
+          whatsapp={
+            <EnlaceDeWhatsapp className="flex h-13.5 items-center hover:text-accent">WhatsApp</EnlaceDeWhatsapp>
+          }
+        />
       </div>
     </header>
   );

@@ -139,6 +139,7 @@
 
   --drop-shadow-*: initial;
   --blur-*: initial;
+  --blur-fondo: 6px; /* lo que queda detrás de un menú o panel abierto */
 
   /* ── Layout ───────────────────────────────────────────────────────────── */
   --container-*: initial;

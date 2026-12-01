@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BOTON } from "@/components/ui/estilos";
+import { BOTON, FONDO_DE_PANEL } from "@/components/ui/estilos";
 import { IconoAjustes, IconoBuscar, IconoChevron, IconoCerrar } from "@/components/ui/iconos";
 import { aplicarFiltros } from "@/lib/actions/filtros";
 import { EN_URL, PARAMS, urlDelListado } from "@/lib/filters";
@@ -153,7 +153,7 @@ function FormularioMobile({ datos }: { datos: DatosDelFiltro }) {
         popover="auto"
         aria-label="Filtros"
         // Hoja que sube desde abajo, dejando ver un poco de la página arriba.
-        className="fixed inset-x-0 top-14 bottom-0 m-0 h-auto max-h-none w-full max-w-none flex-col border-0 bg-surface p-0 text-ink backdrop:bg-ink/50 open:flex"
+        className={`fixed inset-x-0 top-14 bottom-0 m-0 h-auto max-h-none w-full max-w-none flex-col border-0 bg-surface p-0 text-ink open:flex ${FONDO_DE_PANEL}`}
       >
         <div className="flex items-center justify-between border-b border-line px-4 pt-2 pb-3">
           <button type="button" popoverTarget={PANEL_MOBILE} popoverTargetAction="hide" aria-label="Cerrar" className="flex size-11 items-center">
@@ -259,7 +259,7 @@ function FormularioDesktop({ datos }: { datos: DatosDelFiltro }) {
         id={PANEL_DESKTOP}
         popover="auto"
         aria-labelledby={`${PANEL_DESKTOP}-titulo`}
-        className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-135 flex-col border-0 bg-surface p-0 text-ink shadow-drawer backdrop:bg-ink/50 open:flex"
+        className={`fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-135 flex-col border-0 bg-surface p-0 text-ink shadow-drawer open:flex ${FONDO_DE_PANEL}`}
       >
         <div className="flex items-center justify-between border-b border-line px-7 py-5">
           <h2 id={`${PANEL_DESKTOP}-titulo`} className="text-title-sm font-medium">
