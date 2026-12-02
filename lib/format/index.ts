@@ -5,3 +5,4 @@ export * from "./precios";
 export * from "./propiedad";
 export * from "./resumen";
 export * from "./secciones";
+export * from "./ficha";

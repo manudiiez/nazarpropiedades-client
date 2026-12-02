@@ -17,6 +17,7 @@ import {
   tituloDePropiedad,
   urlDePropiedad,
 } from "@/lib/format";
+import { ESTILO_DEL_MAPA, circulo, token } from "./comun";
 import { useSeleccion } from "./seleccion";
 
 // El mapa del catálogo: un pin con el precio por cada propiedad de la
@@ -32,28 +33,9 @@ import { useSeleccion } from "./seleccion";
 // dibuja tal cual, con el pin punteado y el área sombreada. Nada de este
 // componente intenta "corregir" un punto aproximado.
 
-const ESTILO = "https://tiles.openfreemap.org/styles/positron";
 // Ciudad de Mendoza: donde abre el mapa si no hay ningún punto.
 const CENTRO_POR_DEFECTO: [number, number] = [-68.8458, -32.8895];
 const ZOOM_POR_DEFECTO = 11;
-
-// Los colores del mapa salen de los tokens: MapLibre pinta en un canvas y no
-// lee clases de Tailwind, así que se leen las variables CSS.
-function token(nombre: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
-}
-
-// Un círculo de `metros` alrededor de un punto, como polígono (MapLibre no
-// tiene círculos geográficos nativos).
-function circulo(lng: number, lat: number, metros: number): [number, number][] {
-  const pasos = 48;
-  const dLat = metros / 111_320;
-  const dLng = metros / (111_320 * Math.cos((lat * Math.PI) / 180));
-  return Array.from({ length: pasos + 1 }, (_, i) => {
-    const a = (i / pasos) * 2 * Math.PI;
-    return [lng + dLng * Math.cos(a), lat + dLat * Math.sin(a)];
-  });
-}
 
 export function MapaDeResultados({
   puntos,
@@ -90,7 +72,7 @@ export function MapaDeResultados({
 
       const m = new maplibregl.Map({
         container: contenedor.current,
-        style: ESTILO,
+        style: ESTILO_DEL_MAPA,
         center: CENTRO_POR_DEFECTO,
         zoom: ZOOM_POR_DEFECTO,
         attributionControl: { compact: true },

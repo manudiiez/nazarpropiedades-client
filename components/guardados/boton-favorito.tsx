@@ -24,3 +24,32 @@ export function BotonFavorito({ id, titulo, className = "" }: { id: number; titu
     </button>
   );
 }
+
+// El "Guardar" de la ficha: con texto en desktop, solo el corazón en mobile.
+export function BotonGuardarPropiedad({
+  id,
+  titulo,
+  conTexto = false,
+  className,
+}: {
+  id: number;
+  titulo: string;
+  conTexto?: boolean;
+  className: string;
+}) {
+  const { esFavorito, alternar } = useFavoritos();
+  const guardada = esFavorito(id);
+
+  return (
+    <button
+      type="button"
+      onClick={() => alternar(id)}
+      aria-pressed={guardada}
+      aria-label={conTexto ? undefined : guardada ? `Quitar de favoritos: ${titulo}` : `Guardar en favoritos: ${titulo}`}
+      className={className}
+    >
+      <IconoCorazon lleno={guardada} className={`${conTexto ? "size-4" : "size-5"} ${guardada ? "text-accent" : ""}`} />
+      {conTexto ? (guardada ? "Guardada" : "Guardar") : null}
+    </button>
+  );
+}

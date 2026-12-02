@@ -33,3 +33,7 @@ export const LINK = "underline underline-offset-5 decoration-line-strong hover:t
 export const CAMPO =
   "h-13.5 w-full min-w-0 border border-line bg-surface px-3.5 text-body text-ink placeholder:text-muted";
 
+
+// El `<textarea>` de un formulario: el mismo campo, con alto libre.
+export const AREA_DE_TEXTO =
+  "w-full min-w-0 resize-none border border-line bg-surface px-3.5 py-2.5 text-body leading-normal text-ink placeholder:text-muted";
