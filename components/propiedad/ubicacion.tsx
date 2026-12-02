@@ -27,7 +27,7 @@ export async function Ubicacion({ listing }: { listing: Listing }) {
   return (
     <Bloque titulo="Ubicación">
       {punto === null ? null : <MapaDeLaPropiedad punto={punto} />}
-      <p className="text-small leading-normal text-muted lg:text-ui">{leyenda}</p>
+      <p className="text-ui leading-normal text-ink-soft">{leyenda}</p>
     </Bloque>
   );
 }

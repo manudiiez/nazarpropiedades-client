@@ -52,7 +52,7 @@ export function ContactoDeLaFicha({
       <div className="hidden flex-col gap-1 lg:flex">
         <h2 className="text-title-sm font-medium">¿Te interesa esta propiedad?</h2>
         {/* TODO: confirmar con la inmobiliaria el tiempo de respuesta. */}
-        <p className="text-ui leading-normal text-muted">Te respondemos en el día, de lunes a sábado.</p>
+        <p className="text-ui leading-normal text-ink-soft">Te respondemos en el día, de lunes a sábado.</p>
       </div>
 
       <div className="hidden flex-col gap-2 lg:flex">

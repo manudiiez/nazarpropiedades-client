@@ -307,16 +307,16 @@ function Resumen({
     <div className="flex flex-col gap-2 lg:gap-3">
       <h1 className="text-title font-normal text-pretty lg:text-heading-lg lg:leading-heading lg:tracking-tight">{titulo}</h1>
 
-      <div className="flex flex-col gap-2 text-ui text-muted lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-4 lg:gap-y-1">
+      <div className="flex flex-col gap-2 text-ui text-ink-soft lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-4 lg:gap-y-1">
         {ubicacion === "" ? null : (
           <p className="flex items-center gap-1.5">
             <IconoUbicacion className="size-4 flex-none" />
             {ubicacion}
           </p>
         )}
-        <p className="flex flex-none items-baseline gap-3 text-caption whitespace-nowrap lg:gap-4 lg:text-ui">
+        <p className="flex flex-none items-baseline gap-3 text-small whitespace-nowrap lg:gap-4 lg:text-ui">
           {/* El número con el que se la nombra por teléfono. */}
-          <span className="font-mono text-micro font-medium lg:text-caption">Cód. {listing.id}</span>
+          <span className="font-mono text-caption font-medium lg:text-small">Cód. {listing.id}</span>
           <time dateTime={listing.createdAt.toISOString()}>{formatearPublicacion(listing.createdAt, ahora)}</time>
         </p>
       </div>
@@ -324,9 +324,9 @@ function Resumen({
       <div className="order-first flex flex-col gap-1 lg:order-last lg:gap-2 lg:pt-2">
         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 lg:gap-x-3">
           <span className="text-heading font-medium tracking-tight tabular-nums lg:text-heading-lg">{precio}</span>
-          {periodo === null ? null : <span className="text-ui text-muted lg:text-body">{periodo}</span>}
+          {periodo === null ? null : <span className="text-ui text-ink-soft lg:text-body">{periodo}</span>}
           {expensas === null ? null : (
-            <span className="w-full text-ui text-muted tabular-nums lg:w-auto lg:text-body">{expensas}</span>
+            <span className="w-full text-ui text-ink-soft tabular-nums lg:w-auto lg:text-body">{expensas}</span>
           )}
         </p>
         <OtrosAvisos siblings={listing.siblingListings} catalog={catalog} />

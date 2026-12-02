@@ -9,7 +9,9 @@ import { Bloque } from "./seccion";
 // sin JavaScript y el texto completo está siempre en el HTML, que es lo que
 // lee Google.
 const PARRAFOS_A_LA_VISTA = 2;
-const PARRAFO = "text-body leading-relaxed font-light whitespace-pre-line text-pretty lg:max-w-measure lg:text-body-lg";
+// Peso normal y no `font-light`: el 300 de Jost en el gris de fondo se lee
+// con esfuerzo, y esto es lo que el visitante vino a leer.
+const PARRAFO = "text-body leading-relaxed font-normal whitespace-pre-line text-pretty lg:max-w-measure lg:text-body-lg";
 
 const BOTON_DE_TEXTO =
   // Sin `display`: cada etiqueta pone el suyo (ver la regla de `BOTON`).

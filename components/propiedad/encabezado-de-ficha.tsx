@@ -45,7 +45,7 @@ export function BarraDeFicha({ id, titulo, volverA, migas }: Props & { migas: st
           <IconoAnterior className="size-4" />
           Volver a resultados
         </VolverAResultados>
-        {migas.length === 0 ? null : <p className="truncate text-muted">{migas.join(" · ")}</p>}
+        {migas.length === 0 ? null : <p className="truncate text-ink-soft">{migas.join(" · ")}</p>}
       </div>
       <div className="flex flex-none gap-2">
         <BotonCompartir titulo={titulo} conTexto className={CON_TEXTO} />
