@@ -210,6 +210,13 @@
     font-family: var(--font-sans);
   }
 
+  /* Tailwind v4 dejó los botones con el cursor por defecto. Acá todo lo que
+   * se toca muestra la mano; deshabilitado, no. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
   /* Foco visible en todo lo interactivo. El rojo contrasta con la piedra y
    * con el blanco de las tarjetas. */
   :focus-visible {
