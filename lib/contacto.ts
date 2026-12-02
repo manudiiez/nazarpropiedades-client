@@ -18,3 +18,10 @@ export function whatsappLegible(whatsapp: string): string {
   const m = /^549261(\d{3})(\d{4})$/.exec(whatsapp);
   return m === null ? `+${whatsapp}` : `+54 9 261 ${m[1]}-${m[2]}`;
 }
+
+// El `tel:` de un teléfono escrito como se lee ("(261) 423-0000"): solo
+// dígitos y el "+" inicial, que es lo que entienden todos los marcadores.
+export function urlDeTelefono(telefono: string): string {
+  const limpio = telefono.trim().replace(/(?!^\+)[^\d]/g, "");
+  return `tel:${limpio}`;
+}

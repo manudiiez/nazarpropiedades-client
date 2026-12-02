@@ -146,6 +146,8 @@
   --container-prose: 30rem; /* bajadas largas (≈460px en el diseño) */
   --container-narrow: 45rem; /* formularios, panel de búsqueda del hero */
   --container-content: 80rem; /* 1440 menos los 80px de margen por lado */
+  --container-measure: 68ch; /* largo de línea cómodo para leer (descripción de la ficha) */
+  --container-aside: 25rem; /* columna de contacto de la ficha en desktop (400px) */
 
   /* ── Movimiento ───────────────────────────────────────────────────────── */
   --ease-*: initial;
@@ -208,6 +210,13 @@
     font-family: var(--font-sans);
   }
 
+  /* Tailwind v4 dejó los botones con el cursor por defecto. Acá todo lo que
+   * se toca muestra la mano; deshabilitado, no. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
   /* Foco visible en todo lo interactivo. El rojo contrasta con la piedra y
    * con el blanco de las tarjetas. */
   :focus-visible {
@@ -223,5 +232,15 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* Tiras que se deslizan con el dedo (galería de la ficha, similares): la
+ * barra de scroll no aporta y en desktop ocupa alto. */
+@utility sin-barra {
+  scrollbar-width: none;
+  /* Safari anterior a 18.2 no conoce `scrollbar-width`. */
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

@@ -3,14 +3,23 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { FallaDeDatos } from "@/components/falla-de-datos";
-import { ConsultaEnviada } from "@/components/consulta-enviada";
-import { FormularioDeConsulta } from "@/components/formulario-de-consulta";
-import { BloqueDeAtributos } from "@/components/propiedades/bloque-de-atributos";
-import { Galeria } from "@/components/propiedades/galeria";
-import { ListadoDePropiedades } from "@/components/propiedades/listado-de-propiedades";
-import { MapaDePropiedad } from "@/components/propiedades/mapa-de-propiedad";
-import { OtrosAvisos } from "@/components/propiedades/otros-avisos";
+import { Encabezado } from "@/components/layout/encabezado";
+import { BarraDeContacto, ContactoDeLaFicha } from "@/components/propiedad/contacto";
+import { Amenities, Destacados, ListaDeDatos } from "@/components/propiedad/datos";
+import { Descripcion } from "@/components/propiedad/descripcion";
+import { BarraDeFicha, EncabezadoDeFichaMobile } from "@/components/propiedad/encabezado-de-ficha";
+import { Medios } from "@/components/propiedad/medios";
+import { OtrosAvisos } from "@/components/propiedad/otros-avisos";
+import { TITULO_DE_BLOQUE } from "@/components/propiedad/seccion";
+import { Ubicacion, UbicacionCargando } from "@/components/propiedad/ubicacion";
+import { TarjetaDePropiedad } from "@/components/propiedades/tarjeta-de-propiedad";
+import { IconoUbicacion } from "@/components/ui/iconos";
+import { Contenedor } from "@/components/ui/contenedor";
+import { getContacto, getSiteUrl } from "@/lib/config";
+import { urlDeTelefono } from "@/lib/contacto";
 import { getCatalog, getListing, getRelatedListings } from "@/lib/data/queries";
+import { isRental, type Catalog, type Listing } from "@/lib/domain";
+import { urlDelListado } from "@/lib/filters";
 import { CONSULTA_ENVIADA, PARAM_CONSULTA } from "@/lib/forms/consulta";
 import {
   descripcionDePropiedad,
@@ -18,11 +27,12 @@ import {
   jsonLdAHtml,
   jsonLdDePropiedad,
 } from "@/lib/seo";
-import { getSiteUrl } from "@/lib/config";
 import {
+  destacadosDeLaFicha,
   formatearExpensas,
-  formatearPrecioPorMes,
   formatearPublicacion,
+  mensajeDeConsulta,
+  partesDelPrecio,
   slugDePropiedad,
   textoDeUbicacion,
   tituloDePropiedad,
@@ -109,10 +119,19 @@ export async function generateMetadata({ params }: PropsDeLaRuta): Promise<Metad
 
 export default function PropiedadPage({ params, searchParams }: PropsDeLaRuta) {
   return (
-    <Suspense fallback={<p className="px-4 py-8">Cargando la propiedad…</p>}>
+    <Suspense fallback={<FichaCargando />}>
       <Ficha params={params} searchParams={searchParams} />
     </Suspense>
   );
+}
+
+// "Coordinar visita" vuelve a esta ficha con `?motivo=visita`: el formulario
+// arranca con el mensaje de visita. Sin JavaScript también.
+const PARAM_MOTIVO = "motivo";
+const MOTIVO_VISITA = "visita";
+
+function primero(valor: string | string[] | undefined): string | undefined {
+  return Array.isArray(valor) ? valor[0] : valor;
 }
 
 async function Ficha({
@@ -131,7 +150,16 @@ async function Ficha({
 
   const [resultado, catalogo] = await Promise.all([getListing(id), getCatalog()]);
 
-  if (!resultado.ok) return <FallaDeDatos failure={resultado.failure} />;
+  if (!resultado.ok) {
+    return (
+      <>
+        <Encabezado variante="barra" />
+        <main className="flex-1">
+          <FallaDeDatos failure={resultado.failure} />
+        </main>
+      </>
+    );
+  }
 
   // `null` es un resultado esperado (la propiedad no existe, o dejó de estar
   // publicada), no una falla: 404, no cartel de error.
@@ -144,148 +172,204 @@ async function Ficha({
   const slugActual = (slug ?? []).join("/");
   if (slugActual !== slugDePropiedad(listing)) redirect(urlDePropiedad(listing));
 
-  // Ver el comentario en TarjetaDePropiedad: la hora se lee una sola vez, acá,
-  // después de declarar que esto se renderiza por request.
+  // La hora y los datos de contacto se leen una sola vez, acá, después de
+  // declarar que esto se renderiza por request (ver TarjetaDePropiedad y Pie).
   await connection();
   const ahora = new Date();
+  const contacto = getContacto();
 
   // La confirmación de la consulta viene por la URL (`?consulta=enviada`): la
   // action redirige acá después de crearla, que es lo que hace que se vea
   // también sin JavaScript.
   const query = await searchParams;
-  const valorDeConsulta = query[PARAM_CONSULTA];
-  const consultaEnviada =
-    (Array.isArray(valorDeConsulta) ? valorDeConsulta[0] : valorDeConsulta) === CONSULTA_ENVIADA;
+  const consultaEnviada = primero(query[PARAM_CONSULTA]) === CONSULTA_ENVIADA;
+  const visita = primero(query[PARAM_MOTIVO]) === MOTIVO_VISITA;
 
   const catalog = catalogo.ok ? catalogo.data : {};
   const titulo = tituloDePropiedad(listing);
+  const url = urlDePropiedad(listing);
   const siteUrl = getSiteUrl();
   // Los datos estructurados. El `url` va absoluto porque schema.org lo pide
   // así; sin SITE_URL se omite en vez de inventar un dominio.
-  const jsonLd = jsonLdDePropiedad(
-    listing,
-    siteUrl === null ? null : `${siteUrl}${urlDePropiedad(listing)}`,
-  );
-  const expensas = formatearExpensas(listing.expenses);
-  const ubicacion = textoDeUbicacion(listing.location);
+  const jsonLd = jsonLdDePropiedad(listing, siteUrl === null ? null : `${siteUrl}${url}`);
+
+  // "Volver a resultados" sin historial lleva al catálogo de esta operación.
+  const volverA = urlDelListado({ condition: [listing.condition] });
+  const urlDeVisita = `${url}?${PARAM_MOTIVO}=${MOTIVO_VISITA}#consulta`;
+  const urlDeLlamada = contacto.telefono === null ? null : urlDeTelefono(contacto.telefono);
+  const mensaje = mensajeDeConsulta(listing, titulo);
 
   return (
-    <main className="mx-auto flex w-full max-w-narrow flex-col gap-6 px-4 py-8">
+    <>
       {/* Los datos estructurados, para que Google entienda qué es esta página
           en vez de deducirlo del texto. `jsonLdAHtml` escapa el "<": la
           descripción la escribe el CRM y un "</script>" ahí adentro cerraría
           la etiqueta. */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLdAHtml(jsonLd) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdAHtml(jsonLd) }} />
 
-      <header className="flex flex-col gap-1">
-        <h1 className="text-title-lg font-medium">{titulo}</h1>
-        <p>
-          {listing.propertyTypeLabel} en {listing.conditionLabel.toLowerCase()}
-        </p>
-        {ubicacion === "" ? null : <p>{ubicacion}</p>}
-        <p>{listing.location.fullAddress}</p>
-        <p className="text-small">
-          <time dateTime={listing.createdAt.toISOString()}>
-            {formatearPublicacion(listing.createdAt, ahora)}
-          </time>
-        </p>
-      </header>
+      <EncabezadoDeFichaMobile id={listing.id} titulo={titulo} volverA={volverA} />
+      {/* Envuelto: `Encabezado` trae su propio `display`. */}
+      <div className="hidden lg:block">
+        <Encabezado variante="barra" activo={seccionDe(listing)} />
+      </div>
 
-      <Galeria photos={listing.photos} titulo={titulo} />
+      <main className="flex-1">
+        <Contenedor className="flex flex-col">
+          <BarraDeFicha id={listing.id} titulo={titulo} volverA={volverA} migas={migasDe(listing)} />
 
-      <section className="flex flex-col gap-1">
-        <h2 className="text-lead font-medium">Precio</h2>
-        {/* "por mes" cuando es alquiler: mostrar un alquiler como precio total
-            es un error de lectura caro. */}
-        <p className="text-title-sm font-medium">
-          {formatearPrecioPorMes(listing.price, listing.condition)}
-        </p>
-        {expensas === null ? null : <p>{expensas}</p>}
-      </section>
+          <Medios fotos={listing.photos} titulo={titulo} videoUrl={listing.videoUrl} tour360Url={listing.tour360Url} />
 
-      {/* `description` es nullable en la API. Sin descripción no va el bloque:
-          el título compuesto y los atributos ya dicen qué es la propiedad. */}
-      {listing.description === null || listing.description.trim() === "" ? null : (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-lead font-medium">Descripción</h2>
-          {/* La descripción viene del CRM con saltos de línea, no con HTML:
-              `whitespace-pre-line` los respeta sin interpretar etiquetas. */}
-          <p className="whitespace-pre-line">{listing.description}</p>
-        </section>
-      )}
+          {/* Sin `items-start`: la columna del panel se estira hasta el final de
+              la información, y ese es el recorrido del panel `sticky`. Con la
+              columna del alto del panel, no tiene por dónde acompañar el scroll. */}
+          <div className="flex flex-col gap-8 pt-5 pb-8 lg:flex-row lg:gap-10 lg:pt-9 lg:pb-18 xl:gap-16">
+            <div className="flex min-w-0 flex-1 flex-col gap-8 lg:gap-10">
+              <Resumen listing={listing} titulo={titulo} ahora={ahora} catalog={catalog} />
+              <Destacados destacados={destacadosDeLaFicha(listing.attributes)} />
+              <Descripcion texto={listing.description} />
+              <ListaDeDatos
+                titulo="Características"
+                atributos={listing.attributes}
+                primeros={[
+                  { etiqueta: "Tipo", valor: listing.propertyTypeLabel },
+                  { etiqueta: "Operación", valor: listing.conditionLabel },
+                ]}
+              />
+              <Amenities amenities={listing.amenities} />
+              <ListaDeDatos titulo="Cerca de la propiedad" atributos={listing.nearbyZones} />
+              <Suspense fallback={<UbicacionCargando />}>
+                <Ubicacion listing={listing} />
+              </Suspense>
+            </div>
 
-      {/* Los tres bloques pueden venir vacíos (sin strategy para ese tipo y
-          condición): cada uno decide no dibujarse. */}
-      <BloqueDeAtributos titulo="Características" atributos={listing.attributes} />
-      <BloqueDeAtributos titulo="Amenities" atributos={listing.amenities} />
-      <BloqueDeAtributos titulo="Cerca de la propiedad" atributos={listing.nearbyZones} />
+            <div className="lg:w-90 lg:flex-none xl:w-aside">
+              <ContactoDeLaFicha
+                listingId={listing.id}
+                url={url}
+                urlDeVisita={urlDeVisita}
+                urlDeLlamada={urlDeLlamada}
+                mensajeDeWhatsapp={mensaje}
+                mensajeInicial={visita ? mensajeDeConsulta(listing, titulo, "visita") : mensaje}
+                consultaEnviada={consultaEnviada}
+              />
+            </div>
+          </div>
 
-      <MapaDePropiedad listing={listing} />
+          {/* Las relacionadas son una sección accesoria: si la lectura falla,
+              degradan a nada (`attemptOr`) y la ficha se muestra igual. Van en
+              su propio Suspense para no retrasar la ficha. */}
+          <Suspense fallback={null}>
+            <Similares id={listing.id} />
+          </Suspense>
+        </Contenedor>
+      </main>
 
-      <Enlaces listing={listing} />
-
-      {/* La consulta por ESTA propiedad: `fuente: "propiedad_individual"` y el
-          id, que la API exige en ese caso. */}
-      {consultaEnviada ? (
-        <ConsultaEnviada volverA={urlDePropiedad(listing)} />
-      ) : (
-        <FormularioDeConsulta
-          fuente="propiedad_individual"
-          listingId={listing.id}
-          titulo="Consultar por esta propiedad"
-          volverA={urlDePropiedad(listing)}
-          descripcion={`Dejanos tus datos y te contactamos por ${titulo}.`}
-        />
-      )}
-
-      <OtrosAvisos siblings={listing.siblingListings} catalog={catalog} />
-
-      {/* Las relacionadas son una sección accesoria: si la lectura falla,
-          degradan a nada (`attemptOr`) y la ficha se muestra igual. Van en su
-          propio Suspense para no retrasar la ficha, que es lo que el visitante
-          vino a ver. */}
-      <Suspense fallback={null}>
-        <Relacionadas id={listing.id} />
-      </Suspense>
-    </main>
+      <BarraDeContacto urlDeVisita={urlDeVisita} urlDeLlamada={urlDeLlamada} mensajeDeWhatsapp={mensaje} />
+    </>
   );
 }
 
-// El video y el tour 360 son links externos, no embeds: un iframe de YouTube en
-// esta página carga más que toda la ficha, y el tour es de un tercero que
-// cambia según la propiedad.
-function Enlaces({ listing }: { listing: { videoUrl: string | null; tour360Url: string | null } }) {
-  const enlaces = [
-    { href: listing.videoUrl, texto: "Ver el video de la propiedad" },
-    { href: listing.tour360Url, texto: "Ver el tour 360°" },
-  ].filter((enlace): enlace is { href: string; texto: string } => enlace.href !== null);
+function seccionDe(listing: Listing): "comprar" | "alquilar" | undefined {
+  if (listing.condition === "sale") return "comprar";
+  return isRental(listing.condition) ? "alquilar" : undefined;
+}
 
-  if (enlaces.length === 0) return null;
+// "Venta · Godoy Cruz · Villa Hipódromo": de lo general a lo particular, sin
+// repetir (la zona y el barrio a veces se llaman igual).
+function migasDe(listing: Listing): string[] {
+  const { location } = listing;
+  const partes = [listing.conditionLabel, location.departmentLabel, location.zoneLabel, location.neighborhoodOrStreet]
+    .map((parte) => parte?.trim() ?? "")
+    .filter((parte) => parte !== "");
+  return [...new Set(partes)];
+}
+
+// El precio, el título y dónde está. En mobile el precio va primero (es lo
+// que se busca al abrir la ficha); desde desktop, debajo del título.
+function Resumen({
+  listing,
+  titulo,
+  ahora,
+  catalog,
+}: {
+  listing: Listing;
+  titulo: string;
+  ahora: Date;
+  catalog: Catalog;
+}) {
+  // "por mes" cuando es alquiler: mostrar un alquiler como precio total es un
+  // error de lectura caro.
+  const { precio, periodo } = partesDelPrecio(listing.price, listing.condition);
+  const expensas = formatearExpensas(listing.expenses);
+  const ubicacion = textoDeUbicacion(listing.location);
 
   return (
-    <ul className="flex flex-col gap-1">
-      {enlaces.map((enlace) => (
-        <li key={enlace.href}>
-          <a href={enlace.href} target="_blank" rel="noopener noreferrer" className="underline">
-            {enlace.texto}
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-2 lg:gap-3">
+      <h1 className="text-title font-normal text-pretty lg:text-heading-lg lg:leading-heading lg:tracking-tight">{titulo}</h1>
+
+      <div className="flex flex-col gap-2 text-ui text-ink-soft lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-4 lg:gap-y-1">
+        {ubicacion === "" ? null : (
+          <p className="flex items-center gap-1.5">
+            <IconoUbicacion className="size-4 flex-none" />
+            {ubicacion}
+          </p>
+        )}
+        <p className="flex flex-none items-baseline gap-3 text-small whitespace-nowrap lg:gap-4 lg:text-ui">
+          {/* El número con el que se la nombra por teléfono. */}
+          <span className="font-mono text-caption font-medium lg:text-small">Cód. {listing.id}</span>
+          <time dateTime={listing.createdAt.toISOString()}>{formatearPublicacion(listing.createdAt, ahora)}</time>
+        </p>
+      </div>
+
+      <div className="order-first flex flex-col gap-1 lg:order-last lg:gap-2 lg:pt-2">
+        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 lg:gap-x-3">
+          <span className="text-heading font-medium tracking-tight tabular-nums lg:text-heading-lg">{precio}</span>
+          {periodo === null ? null : <span className="text-ui text-ink-soft lg:text-body">{periodo}</span>}
+          {expensas === null ? null : (
+            <span className="w-full text-ui text-ink-soft tabular-nums lg:w-auto lg:text-body">{expensas}</span>
+          )}
+        </p>
+        <OtrosAvisos siblings={listing.siblingListings} catalog={catalog} />
+      </div>
+    </div>
   );
 }
 
-async function Relacionadas({ id }: { id: number }) {
-  const relacionadas = await getRelatedListings(id);
-  if (relacionadas.length === 0) return null;
+async function Similares({ id }: { id: number }) {
+  const similares = await getRelatedListings(id);
+  if (similares.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-lead font-medium">Propiedades parecidas</h2>
-      <ListadoDePropiedades listings={relacionadas} />
+    <section className="flex flex-col gap-3 pb-8 lg:gap-5 lg:pb-16">
+      <h2 className={TITULO_DE_BLOQUE}>Propiedades similares</h2>
+      {/* Mobile: una tira que se desliza; desde tablet, grilla. */}
+      <ul className="sin-barra -mx-4 flex snap-x gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 lg:grid-cols-4">
+        {similares.slice(0, 4).map((listing) => (
+          <li key={listing.id} className="w-72 flex-none snap-start md:w-auto">
+            <TarjetaDePropiedad listing={listing} />
+          </li>
+        ))}
+      </ul>
     </section>
+  );
+}
+
+// Mientras llega la propiedad: la forma de la ficha, sin datos.
+function FichaCargando() {
+  return (
+    <>
+      <div className="h-14 border-b border-line bg-surface lg:hidden" />
+      <div className="hidden lg:block">
+        <Encabezado variante="barra" />
+      </div>
+      <main className="flex-1" aria-busy="true">
+        <Contenedor className="flex flex-col gap-5 pb-16 lg:gap-9 lg:pt-15">
+          <div className="-mx-4 aspect-4/3 animate-pulse bg-stone md:-mx-10 md:aspect-video lg:mx-0 lg:aspect-auto lg:h-130" />
+          <p className="sr-only">Cargando la propiedad…</p>
+          <div className="h-9 w-1/2 animate-pulse bg-line-soft" />
+          <div className="h-6 w-3/4 animate-pulse bg-line-soft" />
+        </Contenedor>
+      </main>
+    </>
   );
 }

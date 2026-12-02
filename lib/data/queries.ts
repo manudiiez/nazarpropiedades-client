@@ -78,6 +78,29 @@ export async function getMapPoints(filters: ListingFilters = {}): Promise<DataRe
   });
 }
 
+// El punto que la ficha puede dibujar en el mapa, o `null` si no corresponde.
+//
+// Las coordenadas de la propiedad son las que marcó la inmobiliaria, no la
+// dirección exacta. `mode` decide cómo se dibujan: con `exact`, un pin; con
+// cualquier otro, solo un círculo de `range` metros alrededor, sin pin.
+const EXACTO = "exact";
+
+export async function getUbicacionPublicada(listing: Listing): Promise<MapPoint | null> {
+  const { map } = listing;
+  if (!map.showMap || map.latitude === null || map.longitude === null) return null;
+  const exacto = map.mode === EXACTO;
+  return {
+    id: listing.id,
+    latitude: map.latitude,
+    longitude: map.longitude,
+    precision: exacto ? "exact" : "approx",
+    range: exacto ? null : map.range,
+    price: listing.price,
+    propertyType: listing.propertyType,
+    condition: listing.condition,
+  };
+}
+
 export async function getCatalog(): Promise<DataResult<Catalog>> {
   return attempt("getCatalog", async () => {
     const catalog = await catalogsRepository().getCatalog();
