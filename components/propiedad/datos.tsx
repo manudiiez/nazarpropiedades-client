@@ -44,7 +44,7 @@ export function ListaDeDatos({
       <dl className="grid md:grid-cols-2 md:gap-x-10">
         {filas.map((fila, i) => (
           <div key={`${fila.etiqueta}-${i}`} className="flex justify-between gap-4 border-b border-line py-3 text-ui lg:py-3.25">
-            <dt className="text-muted">{fila.etiqueta}</dt>
+            <dt className="text-ink-soft">{fila.etiqueta}</dt>
             <dd className="text-right font-medium">{fila.valor}</dd>
           </div>
         ))}
