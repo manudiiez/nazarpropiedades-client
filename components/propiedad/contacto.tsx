@@ -43,7 +43,11 @@ export function ContactoDeLaFicha({
     <aside
       id={ANCLA_DE_CONSULTA}
       aria-label="Consultar por esta propiedad"
-      className="flex scroll-mt-6 flex-col gap-4.5 border border-line bg-surface px-4 py-5 lg:sticky lg:top-6 lg:p-7"
+      // Fijo mientras se baja por la información. En una pantalla baja (una
+      // notebook de 768px) el panel no entra entero: el alto se limita a la
+      // pantalla menos el margen de arriba y abajo, y adentro scrollea, para
+      // que el botón de enviar nunca quede inalcanzable.
+      className="flex scroll-mt-6 flex-col gap-4.5 border border-line bg-surface px-4 py-5 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-(--spacing(12)))] lg:overflow-y-auto lg:p-7"
     >
       <div className="hidden flex-col gap-1 lg:flex">
         <h2 className="text-title-sm font-medium">¿Te interesa esta propiedad?</h2>

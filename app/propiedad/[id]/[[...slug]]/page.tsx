@@ -219,7 +219,10 @@ async function Ficha({
 
           <Medios fotos={listing.photos} titulo={titulo} videoUrl={listing.videoUrl} tour360Url={listing.tour360Url} />
 
-          <div className="flex flex-col gap-8 pt-5 pb-8 lg:flex-row lg:items-start lg:gap-10 lg:pt-9 lg:pb-18 xl:gap-16">
+          {/* Sin `items-start`: la columna del panel se estira hasta el final de
+              la información, y ese es el recorrido del panel `sticky`. Con la
+              columna del alto del panel, no tiene por dónde acompañar el scroll. */}
+          <div className="flex flex-col gap-8 pt-5 pb-8 lg:flex-row lg:gap-10 lg:pt-9 lg:pb-18 xl:gap-16">
             <div className="flex min-w-0 flex-1 flex-col gap-8 lg:gap-10">
               <Resumen listing={listing} titulo={titulo} ahora={ahora} catalog={catalog} />
               <Destacados destacados={destacadosDeLaFicha(listing.attributes)} />
