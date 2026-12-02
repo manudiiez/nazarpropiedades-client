@@ -6,14 +6,14 @@ import { ESTILO_DEL_MAPA, circulo, token } from "@/components/propiedades/mapa/c
 import type { MapPoint } from "@/lib/domain";
 
 // El mapa de la ficha: un pin si la ubicación es exacta, un área si es
-// aproximada. El punto ya viene decidido por el server (`getUbicacionPublicada`):
-// con `approx` es la coordenada DESPLAZADA de la API, nunca la real.
+// aproximada (`getUbicacionPublicada`). Las coordenadas son las que marcó la
+// inmobiliaria; con `approx` se dibuja el círculo y nunca el pin.
 //
 // `cooperativeGestures`: el mapa está en medio de la página, y sin eso el
 // scroll con la rueda o con un dedo hace zoom en vez de bajar.
 
-// Sin `range` se dibuja un área de este radio: un pin sobre un punto
-// desplazado diría "es acá", que es justo lo que el propietario no quiere.
+// Sin `range` se dibuja un área de este radio: un pin diría "es acá", que es
+// justo lo que el propietario no quiere.
 const RADIO_POR_DEFECTO = 400;
 
 export function MapaDeLaPropiedad({ punto }: { punto: MapPoint }) {

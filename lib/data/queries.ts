@@ -80,59 +80,25 @@ export async function getMapPoints(filters: ListingFilters = {}): Promise<DataRe
 
 // El punto que la ficha puede dibujar en el mapa, o `null` si no corresponde.
 //
-// El detalle trae la coordenada REAL aunque el propietario haya pedido mostrar
-// solo el área (`mode` distinto de `exact`), y esa no se publica nunca. La
-// desplazada la calcula la API para el mapa del catálogo, así que se le pide
-// ahí: un rectángulo alrededor del punto real —que queda en el server— con
-// margen para el desplazamiento, y de lo que vuelve se toma esta propiedad.
-// Si no aparece, la ficha muestra la zona sin mapa: nunca se cae al punto real.
-//
-// Sección accesoria (`attemptOr`): sin mapa la ficha se muestra igual.
+// Las coordenadas de la propiedad son las que marcó la inmobiliaria, no la
+// dirección exacta. `mode` decide cómo se dibujan: con `exact`, un pin; con
+// cualquier otro, solo un círculo de `range` metros alrededor, sin pin.
 const EXACTO = "exact";
-const METROS_POR_GRADO = 111_320;
 
 export async function getUbicacionPublicada(listing: Listing): Promise<MapPoint | null> {
   const { map } = listing;
   if (!map.showMap || map.latitude === null || map.longitude === null) return null;
-
-  if (map.mode === EXACTO) {
-    return {
-      id: listing.id,
-      latitude: map.latitude,
-      longitude: map.longitude,
-      precision: "exact",
-      range: null,
-      price: listing.price,
-      propertyType: listing.propertyType,
-      condition: listing.condition,
-    };
-  }
-
-  // El doble del radio: el desplazamiento cae dentro de `range` metros.
-  const margen = Math.max(map.range ?? 0, 250) * 2;
-  const dLat = margen / METROS_POR_GRADO;
-  const dLng = margen / (METROS_POR_GRADO * Math.cos((map.latitude * Math.PI) / 180));
-  const area = {
-    latMin: map.latitude - dLat,
-    latMax: map.latitude + dLat,
-    lngMin: map.longitude - dLng,
-    lngMax: map.longitude + dLng,
+  const exacto = map.mode === EXACTO;
+  return {
+    id: listing.id,
+    latitude: map.latitude,
+    longitude: map.longitude,
+    precision: exacto ? "exact" : "approx",
+    range: exacto ? null : map.range,
+    price: listing.price,
+    propertyType: listing.propertyType,
+    condition: listing.condition,
   };
-
-  return attemptOr<MapPoint | null>(`getUbicacionPublicada(${listing.id})`, null, async () => {
-    const puntos = await listingsRepository().getMapPoints({ area, condition: [listing.condition] });
-    const punto = puntos.find((p) => p.id === listing.id);
-    // Un punto "exacto" acá contradiría el `mode` del detalle: ante la duda,
-    // no se publica.
-    if (punto === undefined || punto.precision !== "approx") return null;
-    // Y uno "aproximado" que es el punto real es una API que no desplazó
-    // (una versión vieja, un bug): tampoco se publica.
-    if (punto.latitude === map.latitude && punto.longitude === map.longitude) {
-      console.warn(`[ubicacion] la API devolvió sin desplazar el punto aproximado de ${listing.id}; no se publica.`);
-      return null;
-    }
-    return punto;
-  });
 }
 
 export async function getCatalog(): Promise<DataResult<Catalog>> {
