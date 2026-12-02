@@ -41,6 +41,12 @@ export interface AmenityEntry extends CatalogEntry {
   section: AmenitySection | null;
 }
 
+// Características filtrables (apto crédito, mascotas, servicios). La sección
+// agrupa los controles; es un string libre porque la API puede sumar otras.
+export interface FeatureEntry extends CatalogEntry {
+  section: string | null;
+}
+
 // Las secciones que no se piden con `?include=` no vienen en la respuesta, y eso
 // es distinto de venir vacías. Todas son opcionales por eso.
 export interface Catalog {
@@ -49,6 +55,7 @@ export interface Catalog {
   conditions?: CatalogEntry[];
   currencies?: CatalogEntry[];
   amenities?: AmenityEntry[];
+  features?: FeatureEntry[];
 }
 
 export const CATALOG_SECTIONS = [
@@ -57,6 +64,7 @@ export const CATALOG_SECTIONS = [
   "conditions",
   "currencies",
   "amenities",
+  "features",
 ] as const;
 
 export type CatalogSection = (typeof CATALOG_SECTIONS)[number];

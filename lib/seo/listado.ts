@@ -77,13 +77,19 @@ const FILTROS_PROFUNDOS: (keyof ListingFilters)[] = [
   "priceMax",
   "totalAreaMin",
   "totalAreaMax",
+  "coveredAreaMin",
+  "coveredAreaMax",
+  "expensesMax",
+  "expensesCurrency",
   "bedrooms",
   "bathrooms",
   "garageCapacity",
   "gatedCommunity",
   "age",
   "amenities",
+  "features",
   "addressQuery",
+  "area",
 ];
 
 export interface ConsultaIndexable {

@@ -15,6 +15,8 @@ type Props = {
   className?: string;
   children: React.ReactNode;
   "aria-label"?: string;
+  // El texto con el que se abre la conversación ("Hola, busco…").
+  mensaje?: string;
 };
 
 export function EnlaceDeWhatsapp(props: Props) {
@@ -27,10 +29,10 @@ export function EnlaceDeWhatsapp(props: Props) {
 
 async function EnlaceConNumero(props: Props) {
   await connection();
-  return <Enlace href={urlDeWhatsapp(getContacto().whatsapp)} {...props} />;
+  return <Enlace href={urlDeWhatsapp(getContacto().whatsapp, props.mensaje)} {...props} />;
 }
 
-function Enlace({ href, className, children, "aria-label": ariaLabel }: Props & { href: string }) {
+function Enlace({ href, className, children, "aria-label": ariaLabel }: Omit<Props, "mensaje"> & { href: string }) {
   return (
     <a href={href} className={className} aria-label={ariaLabel}>
       {children}

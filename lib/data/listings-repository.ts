@@ -2,6 +2,7 @@ import type {
   Listing,
   ListingFilters,
   ListingSummary,
+  MapPoint,
   Page,
   PageRequest,
 } from "@/lib/domain";
@@ -26,4 +27,8 @@ export interface ListingsRepository {
   // Varios por id, respetando el orden pedido. Para favoritos guardados en el
   // browser. La API acepta entre 1 y 100 ids.
   getByIds(ids: number[]): Promise<ListingSummary[]>;
+
+  // Los puntos del mapa de TODA la búsqueda (no de una página), con tope de
+  // 500. Solo las propiedades con coordenada publicable.
+  getMapPoints(filters: ListingFilters): Promise<MapPoint[]>;
 }

@@ -139,6 +139,7 @@
 
   --drop-shadow-*: initial;
   --blur-*: initial;
+  --blur-fondo: 6px; /* lo que queda detrás de un menú o panel abierto */
 
   /* ── Layout ───────────────────────────────────────────────────────────── */
   --container-*: initial;
@@ -156,6 +157,14 @@
   --animate-ken-burns-out: ken-burns-out 6.6s var(--ease-out) forwards;
   /* Barra de progreso del slide activo. Dura lo mismo que el intervalo. */
   --animate-progress: progress 5s linear forwards;
+  /* Esqueletos mientras carga una lista. */
+  --animate-pulse: pulse 1.8s ease-in-out infinite;
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
 
   @keyframes ken-burns-in {
     from {

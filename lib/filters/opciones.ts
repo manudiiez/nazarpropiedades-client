@@ -50,6 +50,7 @@ const ETIQUETAS_ORDEN: Record<ListingSort, string> = {
   reciente: "Más recientes",
   menor_precio: "Menor precio",
   mayor_precio: "Mayor precio",
+  mayor_superficie: "Mayor superficie",
 };
 
 // 0 es una opción, no la ausencia de opción: "monoambiente" y "sin cochera"

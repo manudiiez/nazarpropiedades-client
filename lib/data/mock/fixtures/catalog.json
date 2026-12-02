@@ -1290,5 +1290,52 @@
       "label": "Área de Juegos Infantiles",
       "section": "common_areas"
     }
+  ],
+  "features": [
+    {
+      "value": "financing",
+      "label": "Acepta Financiamiento",
+      "section": "sale_options"
+    },
+    {
+      "value": "accepts_exchange",
+      "label": "Acepta Permuta",
+      "section": "sale_options"
+    },
+    {
+      "value": "has_water",
+      "label": "Agua",
+      "section": "services"
+    },
+    {
+      "value": "furnished",
+      "label": "Amoblado",
+      "section": "features"
+    },
+    {
+      "value": "mortgage_eligible",
+      "label": "Apto Crédito Hipotecario",
+      "section": "sale_options"
+    },
+    {
+      "value": "has_sewer",
+      "label": "Cloacas",
+      "section": "services"
+    },
+    {
+      "value": "has_electricity",
+      "label": "Electricidad",
+      "section": "services"
+    },
+    {
+      "value": "has_gas",
+      "label": "Gas",
+      "section": "services"
+    },
+    {
+      "value": "pets_allowed",
+      "label": "Se Permiten Mascotas",
+      "section": "rent_options"
+    }
   ]
 }

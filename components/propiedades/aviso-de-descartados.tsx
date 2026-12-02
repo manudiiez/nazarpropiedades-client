@@ -18,7 +18,7 @@ export function AvisoDeDescartados({ descartados }: { descartados: ParametroDesc
   return (
     // `role="status"` y no `role="alert"`: es información, no un problema que
     // interrumpa lo que el visitante está haciendo.
-    <section role="status" className="border p-3 text-small">
+    <section role="status" className="border border-line bg-surface p-3 text-small text-ink-soft">
       <p>Ignoramos algunos filtros de la dirección:</p>
       <ul className="list-disc pl-5">
         {descartados.map((descartado) => (
