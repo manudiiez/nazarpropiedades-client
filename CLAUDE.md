@@ -30,8 +30,8 @@ The API lives in the sibling `api` repo (FastAPI) and is a separate repository; 
 - Issues: sí (design system #54 · home #55 · propiedades #56 · propiedad #57 · propietarios #58 · contacto #59)
 - Tokens: `app/globals.css` (bloque `@theme`); verificación visual en `/styleguide` (404 en producción)
 - Páginas planificadas: home, propiedades, propiedad, propietarios, contacto
-- Páginas implementadas: home (`app/page.tsx`, #55), propiedades (`app/propiedades/page.tsx`, #56), propiedad (`app/propiedad/[id]/[[...slug]]/page.tsx`, #57, archivo definitivo "Propiedad 6b Revision")
-- Componentes compartidos: `components/ui/` (`estilos.ts`: `BOTON`, `LINK`, `CAMPO` · `contenedor.tsx`: `Contenedor`, `TituloDeSeccion` · `iconos.tsx`), `components/layout/` (`Encabezado` flotante/normal/barra, `Pie` en el layout, `BotonWhatsapp`, `EnlaceDeWhatsapp`), `components/guardados/` (favoritos y búsquedas guardadas: `BotonFavorito`, `BotonGuardados` del header, `GuardarBusqueda`), `components/propiedades/tarjeta-de-propiedad.tsx` (la tarjeta de home, listado y relacionadas), `components/formulario-de-consulta.tsx` (ya con el diseño; `AREA_DE_TEXTO` en `estilos.ts`), `components/propiedades/mapa/comun.ts` (estilo del mapa, `circulo`, `token`). Utilidad `sin-barra` (tiras con scroll horizontal) en `globals.css`. Lo específico de una página va en `components/<página>/`.
+- Páginas implementadas: home (`app/page.tsx`, #55), propiedades (`app/propiedades/page.tsx`, #56), propiedad (`app/propiedad/[id]/[[...slug]]/page.tsx`, #57, archivo definitivo "Propiedad 6b Revision"), propietarios (`app/propietarios/page.tsx`, #58, archivo definitivo "Propietarios 6b Revision")
+- Componentes compartidos: `components/ui/` (`estilos.ts`: `BOTON`, `LINK`, `CAMPO` · `contenedor.tsx`: `Contenedor`, `TituloDeSeccion` · `iconos.tsx`), `components/layout/` (`Encabezado` flotante/normal/barra, `Pie` en el layout, `BotonWhatsapp`, `EnlaceDeWhatsapp`), `components/guardados/` (favoritos y búsquedas guardadas: `BotonFavorito`, `BotonGuardados` del header, `GuardarBusqueda`), `components/propiedades/tarjeta-de-propiedad.tsx` (la tarjeta de home, listado y relacionadas), `components/formulario-de-consulta.tsx` (ya con el diseño; `AREA_DE_TEXTO` en `estilos.ts`; exporta `Campo`, `MensajeDeError` y `LARGOS` para otros formularios), `components/propiedades/mapa/comun.ts` (estilo del mapa, `circulo`, `token`). Utilidad `sin-barra` (tiras con scroll horizontal) en `globals.css`. Lo específico de una página va en `components/<página>/`.
 - Contenido editorial (lo que no viene de la API: fotos de referencia, cifras, reseñas, búsquedas sugeridas): `lib/contenido/`, con `TODO` donde falta el dato real
 - **Datos de contacto (email, WhatsApp, teléfono, dirección, horarios, redes, corredor): siempre de variables de entorno, nunca escritos en el código.** Se leen con `getContacto()` (`lib/config.ts`) detrás de `await connection()`; los links de WhatsApp van con `EnlaceDeWhatsapp`, que ya resuelve eso
 
@@ -163,6 +163,16 @@ La ficha. Es la página que indexa Google y la que se comparte, así que las dec
 - **Algunos atributos traen el valor del enum en crudo** (`garage_type: "garage_doble"`). La etiqueta y el sufijo sí vienen listos, pero el valor no tiene endpoint que lo traduzca: `lib/format/atributos.ts` normaliza solo lo que tiene pinta de slug (todo minúscula, sin espacios) para no tocar lo que el CRM escribió a mano. Lo correcto es que la API mande la etiqueta del valor.
 - **Los nombres de las secciones los pone el front** (`lib/format/secciones.ts`), porque la API manda la clave (`dimensions`, `amenities_comfort`) y no hay endpoint que devuelva su nombre. Es la única excepción a "las etiquetas vienen de la API", y una sección desconocida se degrada con `humanize`. El orden de las secciones es el de la respuesta: la API ya ordena por prioridad.
 - Los tres bloques de atributos (`attributes`, `amenities`, `nearbyZones`) **pueden venir vacíos** si no hay strategy para ese par (tipo, condición): cada bloque decide no dibujarse. Las relacionadas van en su propio `<Suspense>` y degradan a nada.
+
+### Propietarios `/propietarios`
+
+Para quien quiere vender, alquilar o tasar. Diseño "Propietarios 6b Revision" (#58); componentes en `components/propietarios/`, textos en `lib/contenido/propietarios.ts`.
+
+- **El pedido es una consulta con `fuente: "trabajar_con_mi_propiedad"`**, por la Server Action `enviarPedidoDePropietario` (`lib/actions/consultas.ts`). El formulario no tiene texto libre y la API exige `descripcion`: se arma en `lib/forms/propietarios.ts` con lo elegido ("Quiere vender y tasar su propiedad (Casa)…"). La fuente y la descripción **no** se leen del formulario.
+- Vender/Alquilar/Tasar son **checkboxes** (se puede elegir más de una) y no elegir ninguna no frena el envío: un contacto con su WhatsApp es un contacto. El tipo es opcional y sus opciones son el **catálogo** (el propietario puede tener un tipo que hoy no está publicado), con la etiqueta como valor porque solo termina en el texto.
+- Como en la ficha, pide **nombre y apellido** (el diseño muestra solo "Tu nombre") y el email dice "(opcional)".
+- La confirmación es el mismo POST → 303 → GET a `/propietarios?consulta=enviada`, con destino **fijo** (no viene del formulario). La cáscara trae el formulario sin tipos; la confirmación y las opciones llegan en el `<Suspense>` del hero.
+- La reseña es la primera de `CONFIANZA` (home), con la marca "de ejemplo" mientras no esté confirmada.
 
 ### Home
 

@@ -28,7 +28,7 @@ import { ConsultaEnviada } from "./consulta-enviada";
 // duplicados a propósito: los del navegador avisan antes del POST (lo único
 // que marca un error sin JavaScript) y los del server son los que mandan,
 // porque el endpoint es público.
-const LARGOS = {
+export const LARGOS = {
   nombre: 100,
   apellido: 100,
   numero: 30,
@@ -211,7 +211,7 @@ export function FormularioDeConsulta({
   );
 }
 
-function MensajeDeError({ id, error }: { id: string; error: string | undefined }) {
+export function MensajeDeError({ id, error }: { id: string; error: string | undefined }) {
   if (error === undefined) return null;
   return (
     <p id={id} className="text-caption text-accent">
@@ -220,7 +220,8 @@ function MensajeDeError({ id, error }: { id: string; error: string | undefined }
   );
 }
 
-function Campo({
+// También lo usa el pedido de propietarios: mismos campos, mismas reglas.
+export function Campo({
   campo,
   etiqueta,
   tipo = "text",
@@ -233,6 +234,7 @@ function Campo({
   maxLength,
   pattern,
   ayuda,
+  className,
 }: {
   campo: string;
   etiqueta: string;
@@ -248,9 +250,11 @@ function Campo({
   // El mensaje que muestra el navegador cuando el `pattern` no matchea. Sin
   // esto dice "Coincidí con el formato solicitado", que no explica nada.
   ayuda?: string;
+  // Para ubicar el campo en una grilla (`md:col-span-2`).
+  className?: string;
 }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className={`flex flex-col gap-1 ${className ?? ""}`}>
       {/* La etiqueta existe para el lector de pantalla; a la vista va como
           placeholder, como en el diseño. */}
       <label htmlFor={id} className="sr-only">
