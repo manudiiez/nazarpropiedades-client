@@ -12,7 +12,7 @@ import { HttpClient, type RawPage } from "./client";
 import { NotFoundError } from "./errors";
 import { filtersToMapQuery, filtersToQuery, pageToQuery } from "./filters-to-query";
 import { buildLabelIndex } from "./label-index";
-import { mapCatalog, mapListing, mapListingSummary, mapMapPoints } from "./mappers";
+import { mapCatalog, mapListing, mapListingSummaries, mapMapPoints } from "./mappers";
 import type { QueryParams } from "./query";
 
 // El caché vive acá y no en HttpClient: los argumentos de una función con
@@ -117,7 +117,7 @@ export function createHttpListingsRepository(baseUrl: string): ListingsRepositor
       ]);
 
       return {
-        items: raw.items.map((item, i) => mapListingSummary(item, `listings[${i}]`, index)),
+        items: mapListingSummaries(raw.items, "listings", index),
         page: raw.page,
         limit: raw.limit,
         total: raw.total,
@@ -135,7 +135,7 @@ export function createHttpListingsRepository(baseUrl: string): ListingsRepositor
         fetchRawList(baseUrl, "/public/listings/latest", {}),
         labels(),
       ]);
-      return raw.map((item, i) => mapListingSummary(item, `latest[${i}]`, index));
+      return mapListingSummaries(raw, "latest", index);
     },
 
     async getRelated(id: number): Promise<ListingSummary[]> {
@@ -143,7 +143,7 @@ export function createHttpListingsRepository(baseUrl: string): ListingsRepositor
         fetchRawList(baseUrl, `/public/listings/${id}/related`, {}),
         labels(),
       ]);
-      return raw.map((item, i) => mapListingSummary(item, `related(${id})[${i}]`, index));
+      return mapListingSummaries(raw, `related(${id})`, index);
     },
 
     async getByIds(ids: number[]): Promise<ListingSummary[]> {
@@ -152,7 +152,7 @@ export function createHttpListingsRepository(baseUrl: string): ListingsRepositor
       if (ids.length === 0) return [];
       const acotados = ids.slice(0, 100);
       const [raw, index] = await Promise.all([fetchRawBatch(baseUrl, acotados), labels()]);
-      return raw.items.map((item, i) => mapListingSummary(item, `batch[${i}]`, index));
+      return mapListingSummaries(raw.items, "batch", index);
     },
 
     async getMapPoints(filters: ListingFilters): Promise<MapPoint[]> {
