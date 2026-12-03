@@ -13,6 +13,11 @@ import {
   type EstadoConsulta,
 } from "@/lib/forms/consulta";
 import {
+  CONFIRMACION_DE_CONTACTO,
+  parsearConsultaDeContacto,
+  valoresDeContacto,
+} from "@/lib/forms/contacto";
+import {
   CONFIRMACION_DEL_PEDIDO,
   parsearPedidoDePropietario,
   valoresDelPedido,
@@ -85,4 +90,23 @@ export async function enviarPedidoDePropietario(
 
   if (!resultado.ok) return errorAEstado(resultado.failure, valores);
   redirect(CONFIRMACION_DEL_PEDIDO);
+}
+
+// La consulta de /contacto: el motivo elegido define la fuente y encabeza la
+// descripción (ver lib/forms/contacto.ts). Mismo reenvío de la IP y mismo
+// POST → 303 → GET, con destino fijo.
+export async function enviarConsultaDeContacto(
+  _anterior: EstadoConsulta,
+  formData: FormData,
+): Promise<EstadoConsulta> {
+  const valores = valoresDeContacto(formData);
+  const ip = await ipDelVisitante();
+
+  const resultado = await createInquiry(
+    parsearConsultaDeContacto(formData),
+    ip === null ? undefined : { clientIp: ip },
+  );
+
+  if (!resultado.ok) return errorAEstado(resultado.failure, valores);
+  redirect(CONFIRMACION_DE_CONTACTO);
 }

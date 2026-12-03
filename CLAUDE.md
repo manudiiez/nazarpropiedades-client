@@ -30,7 +30,7 @@ The API lives in the sibling `api` repo (FastAPI) and is a separate repository; 
 - Issues: sí (design system #54 · home #55 · propiedades #56 · propiedad #57 · propietarios #58 · contacto #59)
 - Tokens: `app/globals.css` (bloque `@theme`); verificación visual en `/styleguide` (404 en producción)
 - Páginas planificadas: home, propiedades, propiedad, propietarios, contacto
-- Páginas implementadas: home (`app/page.tsx`, #55), propiedades (`app/propiedades/page.tsx`, #56), propiedad (`app/propiedad/[id]/[[...slug]]/page.tsx`, #57, archivo definitivo "Propiedad 6b Revision"), propietarios (`app/propietarios/page.tsx`, #58, archivo definitivo "Propietarios 6b Revision")
+- Páginas implementadas: home (`app/page.tsx`, #55), propiedades (`app/propiedades/page.tsx`, #56), propiedad (`app/propiedad/[id]/[[...slug]]/page.tsx`, #57, archivo definitivo "Propiedad 6b Revision"), propietarios (`app/propietarios/page.tsx`, #58, archivo definitivo "Propietarios 6b Revision"), contacto (`app/contacto/page.tsx`, #59, archivo definitivo "Contacto 6b Revision")
 - Componentes compartidos: `components/ui/` (`estilos.ts`: `BOTON`, `LINK`, `CAMPO` · `contenedor.tsx`: `Contenedor`, `TituloDeSeccion` · `iconos.tsx`), `components/layout/` (`Encabezado` flotante/normal/barra, `Pie` en el layout, `BotonWhatsapp`, `EnlaceDeWhatsapp`), `components/guardados/` (favoritos y búsquedas guardadas: `BotonFavorito`, `BotonGuardados` del header, `GuardarBusqueda`), `components/propiedades/tarjeta-de-propiedad.tsx` (la tarjeta de home, listado y relacionadas), `components/formulario-de-consulta.tsx` (ya con el diseño; `AREA_DE_TEXTO` en `estilos.ts`; exporta `Campo`, `MensajeDeError` y `LARGOS` para otros formularios), `components/propiedades/mapa/comun.ts` (estilo del mapa, `circulo`, `token`). Utilidad `sin-barra` (tiras con scroll horizontal) en `globals.css`. Lo específico de una página va en `components/<página>/`.
 - Contenido editorial (lo que no viene de la API: fotos de referencia, cifras, reseñas, búsquedas sugeridas): `lib/contenido/`, con `TODO` donde falta el dato real
 - **Datos de contacto (email, WhatsApp, teléfono, dirección, horarios, redes, corredor): siempre de variables de entorno, nunca escritos en el código.** Se leen con `getContacto()` (`lib/config.ts`) detrás de `await connection()`; los links de WhatsApp van con `EnlaceDeWhatsapp`, que ya resuelve eso
@@ -173,6 +173,16 @@ Para quien quiere vender, alquilar o tasar. Diseño "Propietarios 6b Revision" (
 - Como en la ficha, pide **nombre y apellido** (el diseño muestra solo "Tu nombre") y el email dice "(opcional)".
 - La confirmación es el mismo POST → 303 → GET a `/propietarios?consulta=enviada`, con destino **fijo** (no viene del formulario). La cáscara trae el formulario sin tipos; la confirmación y las opciones llegan en el `<Suspense>` del hero.
 - La reseña es la primera de `CONFIANZA` (home), con la marca "de ejemplo" mientras no esté confirmada.
+
+### Contacto `/contacto`
+
+Canales, consulta y oficina. Diseño "Contacto 6b Revision" (#59); componentes en `components/contacto/`, parseo en `lib/forms/contacto.ts`.
+
+- **El motivo ("¿Sobre qué es?") define la fuente**: "Vender o alquilar mi propiedad" va con `trabajar_con_mi_propiedad`, el resto con `consulta_general`. Son radios; un valor inventado cae en "Otra consulta". La action es `enviarConsultaDeContacto`, con destino **fijo** (`/contacto?consulta=enviada`).
+- **El texto libre es opcional**: la descripción se arma con el motivo como encabezado y el texto del visitante abajo. Por eso el `<textarea>` tiene tope `MAX_TEXTO_DE_CONTACTO` (4800), que deja lugar al encabezado dentro de los 5000 de la API.
+- **Canales y oficina salen de `getContacto()`** (detrás de `connection()`, en `<Suspense>`): sin número no hay botón de WhatsApp (el respaldo de `urlDeWhatsapp` es esta misma página) y sin dirección ni horarios no hay bloque de oficina.
+- **El mapa del diseño no se dibuja**: es "mapa ilustrativo" y no hay coordenadas de la oficina; un pin inventado es justo lo que un mapa no tiene que mostrar. "Cómo llegar" abre la búsqueda de `CONTACTO_DIRECCION` en Google Maps (`urlDeComoLlegar`), así que la dirección va con la ciudad.
+- `/propietarios` y `/contacto` están en el sitemap como páginas fijas (`PAGINAS_FIJAS` en `app/sitemap.ts`).
 
 ### Home
 
