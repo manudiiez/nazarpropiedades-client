@@ -25,3 +25,11 @@ export function urlDeTelefono(telefono: string): string {
   const limpio = telefono.trim().replace(/(?!^\+)[^\d]/g, "");
   return `tel:${limpio}`;
 }
+
+// "Cómo llegar": la búsqueda de la dirección en Google Maps, con su URL
+// pública documentada (`api=1`), que no necesita API key y en el celular abre
+// la app. No hay coordenadas de la oficina, y la búsqueda resuelve la
+// dirección tal como la escribe la inmobiliaria.
+export function urlDeComoLlegar(direccion: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion.trim())}`;
+}

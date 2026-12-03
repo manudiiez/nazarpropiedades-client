@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseContacto, VARIABLES_DE_CONTACTO as V } from "@/lib/config";
-import { urlDeWhatsapp, whatsappLegible } from "@/lib/contacto";
+import { urlDeComoLlegar, urlDeWhatsapp, whatsappLegible } from "@/lib/contacto";
 
 const completo = {
   [V.email]: "hola@ejemplo.com.ar",
@@ -93,5 +93,13 @@ describe("links de WhatsApp", () => {
     expect(whatsappLegible("5492611234567")).toBe("+54 9 261 123-4567");
     // Buenos Aires: característica de 2 dígitos. No se agrupa a ciegas.
     expect(whatsappLegible("5491112345678")).toBe("+5491112345678");
+  });
+});
+
+describe("cómo llegar", () => {
+  it("busca la dirección en Google Maps, codificada", () => {
+    expect(urlDeComoLlegar(" Av. San Martín 1234, Mendoza ")).toBe(
+      "https://www.google.com/maps/search/?api=1&query=Av.%20San%20Mart%C3%ADn%201234%2C%20Mendoza",
+    );
   });
 });
