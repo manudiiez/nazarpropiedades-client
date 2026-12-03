@@ -12,6 +12,11 @@ import {
   valoresEnviados,
   type EstadoConsulta,
 } from "@/lib/forms/consulta";
+import {
+  CONFIRMACION_DEL_PEDIDO,
+  parsearPedidoDePropietario,
+  valoresDelPedido,
+} from "@/lib/forms/propietarios";
 
 // Server Action del formulario de consultas, pensada para `useActionState`.
 //
@@ -61,4 +66,23 @@ export async function enviarConsulta(
   if (destino !== null) redirect(destino);
 
   return { estado: "enviada", id: resultado.data.id };
+}
+
+// El pedido de la página de propietarios. Mismo endpoint, mismo reenvío de la
+// IP y mismo POST → 303 → GET que la consulta general; cambia cómo se arma la
+// consulta (ver lib/forms/propietarios.ts) y que el destino es fijo.
+export async function enviarPedidoDePropietario(
+  _anterior: EstadoConsulta,
+  formData: FormData,
+): Promise<EstadoConsulta> {
+  const valores = valoresDelPedido(formData);
+  const ip = await ipDelVisitante();
+
+  const resultado = await createInquiry(
+    parsearPedidoDePropietario(formData),
+    ip === null ? undefined : { clientIp: ip },
+  );
+
+  if (!resultado.ok) return errorAEstado(resultado.failure, valores);
+  redirect(CONFIRMACION_DEL_PEDIDO);
 }
