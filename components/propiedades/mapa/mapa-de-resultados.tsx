@@ -37,6 +37,35 @@ import { useSeleccion } from "./seleccion";
 const CENTRO_POR_DEFECTO: [number, number] = [-68.8458, -32.8895];
 const ZOOM_POR_DEFECTO = 11;
 
+interface EstadoDeSeleccion {
+  resaltada: number | null;
+  elegida: number | null;
+}
+
+function pintar(id: number, elemento: HTMLElement, { resaltada, elegida }: EstadoDeSeleccion) {
+  const estado = id === elegida ? "elegido" : id === resaltada ? "resaltado" : "";
+  elemento.dataset.estado = estado;
+  // El resaltado y el elegido van arriba de los demás.
+  elemento.style.zIndex = estado === "" ? "" : estado === "elegido" ? "3" : "2";
+}
+
+// Dónde abre el mapa: donde se concentra la mayoría de los puntos, no el
+// rectángulo que los contiene a todos. Con una finca en Junín y el resto en
+// el Gran Mendoza, encuadrar todo abría tan lejos que los pines del centro se
+// pisaban unos con otros. Se recorta el 10% de cada punta por latitud y por
+// longitud (con pocos puntos no se recorta nada); los de afuera siguen en el
+// mapa, a un arrastre.
+function encuadreInicial(puntos: MapPoint[]): [[number, number], [number, number]] {
+  const recorte = puntos.length >= 10 ? Math.floor(puntos.length * 0.1) : 0;
+  const lats = puntos.map((p) => p.latitude).sort((a, b) => a - b);
+  const lngs = puntos.map((p) => p.longitude).sort((a, b) => a - b);
+  const ultimo = puntos.length - 1 - recorte;
+  return [
+    [lngs[recorte], lats[recorte]],
+    [lngs[ultimo], lats[ultimo]],
+  ];
+}
+
 export function MapaDeResultados({
   puntos,
   falla,
@@ -59,6 +88,10 @@ export function MapaDeResultados({
   const [movido, setMovido] = useState(false);
   const [buscando, empezar] = useTransition();
   const { resaltada, elegida, resaltar, elegir } = useSeleccion();
+  // Los pines se crean a medida que entran en la vista, desde los eventos del
+  // mapa: leen la selección de una ref para nacer ya pintados.
+  const estadoActual = useRef<EstadoDeSeleccion>({ resaltada, elegida });
+  const sincronizarRef = useRef<(() => void) | null>(null);
 
   // ── Crear el mapa una vez ────────────────────────────────────────────────
   useEffect(() => {
@@ -81,13 +114,11 @@ export function MapaDeResultados({
       mapa.current = m;
       m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
 
-      // Encuadre inicial: el área buscada, o todos los puntos.
+      // Encuadre inicial: el área buscada, o donde se concentran los puntos.
       if (area !== undefined) {
         m.fitBounds([[area.lngMin, area.latMin], [area.lngMax, area.latMax]], { duration: 0 });
       } else if (puntos.length > 0) {
-        const limites = new maplibregl.LngLatBounds();
-        for (const p of puntos) limites.extend([p.longitude, p.latitude]);
-        m.fitBounds(limites, { padding: 64, maxZoom: 15, duration: 0 });
+        m.fitBounds(encuadreInicial(puntos), { padding: 48, maxZoom: 15, duration: 0 });
       }
 
       // Las áreas de los puntos aproximados, sombreadas debajo de los pines.
@@ -116,7 +147,7 @@ export function MapaDeResultados({
 
       // Un pin por punto: un botón con el precio. Se pinta con clases y el
       // estado va en `data-estado`, así los cambios no recrean el marcador.
-      for (const punto of puntos) {
+      const crearMarcador = (punto: MapPoint): Marker => {
         const boton = document.createElement("button");
         boton.type = "button";
         boton.textContent = formatearPrecioCorto(punto.price);
@@ -135,9 +166,44 @@ export function MapaDeResultados({
         });
         boton.addEventListener("mouseenter", () => resaltar(punto.id));
         boton.addEventListener("mouseleave", () => resaltar(null));
-        const marcador = new maplibregl.Marker({ element: boton }).setLngLat([punto.longitude, punto.latitude]).addTo(m);
-        lista.set(punto.id, marcador);
-      }
+        pintar(punto.id, boton, estadoActual.current);
+        return new maplibregl.Marker({ element: boton }).setLngLat([punto.longitude, punto.latitude]).addTo(m);
+      };
+
+      // Solo hay pines para lo que se ve (con un margen, para que al
+      // arrastrar no aparezcan de golpe en el borde): con cientos de puntos,
+      // un elemento del DOM por cada uno hace que el mapa se arrastre a
+      // tirones. Los puntos ya están todos en memoria (un solo pedido,
+      // cacheado): esto decide qué se DIBUJA, no qué se pide. El elegido se
+      // queda aunque salga de la vista, porque su tarjeta está abierta.
+      const sincronizar = () => {
+        const b = m.getBounds();
+        const margenLat = (b.getNorth() - b.getSouth()) * 0.25;
+        const margenLng = (b.getEast() - b.getWest()) * 0.25;
+        const sur = b.getSouth() - margenLat;
+        const norte = b.getNorth() + margenLat;
+        const oeste = b.getWest() - margenLng;
+        const este = b.getEast() + margenLng;
+        const enVista = new Set<number>();
+        for (const p of puntos) {
+          if (p.latitude >= sur && p.latitude <= norte && p.longitude >= oeste && p.longitude <= este) enVista.add(p.id);
+        }
+        const elegidaAhora = estadoActual.current.elegida;
+        if (elegidaAhora !== null) enVista.add(elegidaAhora);
+
+        for (const [id, marcador] of lista) {
+          if (!enVista.has(id)) {
+            marcador.remove();
+            lista.delete(id);
+          }
+        }
+        for (const p of puntos) {
+          if (enVista.has(p.id) && !lista.has(p.id)) lista.set(p.id, crearMarcador(p));
+        }
+      };
+      sincronizarRef.current = sincronizar;
+      sincronizar();
+      m.on("moveend", sincronizar);
 
       // Clic en el mapa (no en un pin): se cierra la tarjeta.
       m.on("click", () => elegir(null));
@@ -150,6 +216,7 @@ export function MapaDeResultados({
 
     return () => {
       cancelado = true;
+      sincronizarRef.current = null;
       lista.clear();
       mapa.current?.remove();
       mapa.current = null;
@@ -159,13 +226,10 @@ export function MapaDeResultados({
 
   // ── Pintar el estado de cada pin ─────────────────────────────────────────
   useEffect(() => {
-    for (const [id, marcador] of marcadores.current) {
-      const elemento = marcador.getElement();
-      const estado = id === elegida ? "elegido" : id === resaltada ? "resaltado" : "";
-      elemento.dataset.estado = estado;
-      // El resaltado y el elegido van arriba de los demás.
-      elemento.style.zIndex = estado === "" ? "" : estado === "elegido" ? "3" : "2";
-    }
+    estadoActual.current = { resaltada, elegida };
+    for (const [id, marcador] of marcadores.current) pintar(id, marcador.getElement(), { resaltada, elegida });
+    // El elegido tiene que tener pin aunque esté fuera de la vista.
+    if (elegida !== null && !marcadores.current.has(elegida)) sincronizarRef.current?.();
   }, [resaltada, elegida, puntos]);
 
   const buscarAca = () => {
