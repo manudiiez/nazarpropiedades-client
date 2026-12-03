@@ -4,6 +4,7 @@ import { useActionState, useEffect, useId, useRef } from "react";
 import { enviarConsulta } from "@/lib/actions/consultas";
 import type { InquirySource } from "@/lib/domain";
 import { CAMPO_VOLVER_A, CAMPOS, ESTADO_INICIAL } from "@/lib/forms/consulta";
+import { AREA_DE_TEXTO, BOTON, CAMPO } from "@/components/ui/estilos";
 import { ConsultaEnviada } from "./consulta-enviada";
 
 // El formulario de consulta. La Server Action y la validación ya existían
@@ -27,7 +28,7 @@ import { ConsultaEnviada } from "./consulta-enviada";
 // duplicados a propósito: los del navegador avisan antes del POST (lo único
 // que marca un error sin JavaScript) y los del server son los que mandan,
 // porque el endpoint es público.
-const LARGOS = {
+export const LARGOS = {
   nombre: 100,
   apellido: 100,
   numero: 30,
@@ -39,9 +40,13 @@ interface Props {
   // Obligatorio en la práctica cuando la fuente es `propiedad_individual`: la
   // validación lo marca como campo faltante si no viene.
   listingId?: number;
-  titulo?: string;
+  // `null`: sin título propio (lo pone el contenedor).
+  titulo?: string | null;
   // Para la ficha: "Consultar por Casa en venta en Chacras de Coria".
   descripcion?: string;
+  // El texto con el que arranca la consulta ("Hola, me interesa…"): el
+  // visitante lo edita o lo manda así.
+  mensajeInicial?: string;
   // La URL donde vive este formulario. La action redirige ahí con
   // `?consulta=enviada` después de crear la consulta: es lo que hace que la
   // confirmación se vea también sin JavaScript, y que recargar no reenvíe.
@@ -53,6 +58,7 @@ export function FormularioDeConsulta({
   listingId,
   titulo = "Consultar",
   descripcion,
+  mensajeInicial = "",
   volverA,
 }: Props) {
   const [estado, accion, enviando] = useActionState(enviarConsulta, ESTADO_INICIAL, volverA);
@@ -87,11 +93,11 @@ export function FormularioDeConsulta({
   if (estado.estado === "enviada") return <ConsultaEnviada volverA={volverA} />;
 
   return (
-    <section className="flex flex-col gap-3 border p-4">
-      <h2 className="text-lg font-semibold">{titulo}</h2>
-      {descripcion === undefined ? null : <p>{descripcion}</p>}
+    <section className="flex flex-col gap-3">
+      {titulo === null ? null : <h2 className="text-lead font-medium lg:text-title-sm">{titulo}</h2>}
+      {descripcion === undefined ? null : <p className="text-ui leading-normal text-muted">{descripcion}</p>}
 
-      <form ref={formulario} action={accion} className="flex flex-col gap-3">
+      <form ref={formulario} action={accion} className="flex flex-col gap-2.5">
         {/* La fuente y la propiedad viajan ocultas: la validación las revisa
             igual, así que un visitante que las edite no puede meter una
             consulta con una fuente inventada. */}
@@ -106,12 +112,14 @@ export function FormularioDeConsulta({
             falla ya viene en español y sin detalles técnicos — incluido el 429,
             que acá es un caso esperado y no un error raro. */}
         {error === null ? null : (
-          <div role="alert" className="border p-3">
-            <p className="font-semibold">{error.titulo}</p>
-            <p>{error.mensaje}</p>
+          <div role="alert" className="border border-accent bg-surface p-3 text-small">
+            <p className="font-medium">{error.titulo}</p>
+            <p className="text-ink-soft">{error.mensaje}</p>
           </div>
         )}
 
+        {/* Nombre y apellido en una fila: la API exige los dos. */}
+        <div className="grid grid-cols-2 gap-2.5">
         <Campo
           campo={CAMPOS.nombre}
           etiqueta="Nombre"
@@ -134,6 +142,7 @@ export function FormularioDeConsulta({
           maxLength={LARGOS.apellido}
           requerido
         />
+        </div>
         <Campo
           campo={CAMPOS.numero}
           etiqueta="Teléfono"
@@ -167,11 +176,14 @@ export function FormularioDeConsulta({
         />
 
         <div className="flex flex-col gap-1">
-          <label htmlFor={idDe(CAMPOS.descripcion)}>Tu consulta</label>
+          <label htmlFor={idDe(CAMPOS.descripcion)} className="sr-only">
+            Tu consulta
+          </label>
           <textarea
             id={idDe(CAMPOS.descripcion)}
             name={CAMPOS.descripcion}
-            defaultValue={valorDe(CAMPOS.descripcion)}
+            defaultValue={valorDe(CAMPOS.descripcion) || mensajeInicial}
+            placeholder="Tu consulta"
             rows={4}
             maxLength={LARGOS.descripcion}
             required
@@ -179,7 +191,7 @@ export function FormularioDeConsulta({
             aria-describedby={
               errorDe(CAMPOS.descripcion) === undefined ? undefined : idDeError(CAMPOS.descripcion)
             }
-            className="border px-2 py-1"
+            className={AREA_DE_TEXTO}
           />
           <MensajeDeError id={idDeError(CAMPOS.descripcion)} error={errorDe(CAMPOS.descripcion)} />
         </div>
@@ -191,26 +203,25 @@ export function FormularioDeConsulta({
         <MensajeDeError id={idDeError(CAMPOS.listingId)} error={errorDe(CAMPOS.listingId)} />
         <MensajeDeError id={idDeError(CAMPOS.fuente)} error={errorDe(CAMPOS.fuente)} />
 
-        <div>
-          <button type="submit" disabled={enviando} className="border px-4 py-2 disabled:opacity-60">
-            {enviando ? "Enviando…" : "Enviar consulta"}
-          </button>
-        </div>
+        <button type="submit" disabled={enviando} className={`${BOTON.oscuro} w-full`}>
+          {enviando ? "Enviando…" : "Enviar consulta"}
+        </button>
       </form>
     </section>
   );
 }
 
-function MensajeDeError({ id, error }: { id: string; error: string | undefined }) {
+export function MensajeDeError({ id, error }: { id: string; error: string | undefined }) {
   if (error === undefined) return null;
   return (
-    <p id={id} className="text-sm">
+    <p id={id} className="text-caption text-accent">
       {error}
     </p>
   );
 }
 
-function Campo({
+// También lo usa el pedido de propietarios: mismos campos, mismas reglas.
+export function Campo({
   campo,
   etiqueta,
   tipo = "text",
@@ -223,6 +234,7 @@ function Campo({
   maxLength,
   pattern,
   ayuda,
+  className,
 }: {
   campo: string;
   etiqueta: string;
@@ -238,11 +250,18 @@ function Campo({
   // El mensaje que muestra el navegador cuando el `pattern` no matchea. Sin
   // esto dice "Coincidí con el formato solicitado", que no explica nada.
   ayuda?: string;
+  // Para ubicar el campo en una grilla (`md:col-span-2`).
+  className?: string;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id}>{etiqueta}</label>
+    <div className={`flex flex-col gap-1 ${className ?? ""}`}>
+      {/* La etiqueta existe para el lector de pantalla; a la vista va como
+          placeholder, como en el diseño. */}
+      <label htmlFor={id} className="sr-only">
+        {etiqueta}
+      </label>
       <input
+        placeholder={etiqueta}
         id={id}
         name={campo}
         type={tipo}
@@ -257,7 +276,7 @@ function Campo({
         autoComplete={autoComplete}
         aria-invalid={error === undefined ? undefined : true}
         aria-describedby={error === undefined ? undefined : idDeError}
-        className="border px-2 py-1"
+        className={CAMPO}
       />
       <MensajeDeError id={idDeError} error={error} />
     </div>

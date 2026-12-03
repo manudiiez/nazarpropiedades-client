@@ -5,6 +5,7 @@ import type {
   Listing,
   ListingFilters,
   ListingSummary,
+  MapPoint,
   NewInquiry,
   Page,
   PageRequest,
@@ -64,6 +65,40 @@ export async function getListingsByIds(ids: number[]): Promise<ListingSummary[]>
   const validos = ids.filter((id) => Number.isInteger(id) && id > 0);
   if (validos.length === 0) return [];
   return attemptOr("getListingsByIds", [], () => listingsRepository().getByIds(validos));
+}
+
+// Los puntos del mapa de la búsqueda. DataResult y no `attemptOr`: el mapa
+// tiene que poder decir "no pudimos cargarlo", que no es lo mismo que "ninguna
+// de estas propiedades muestra su ubicación".
+export async function getMapPoints(filters: ListingFilters = {}): Promise<DataResult<MapPoint[]>> {
+  return attempt("getMapPoints", async () => {
+    const catalog = await catalogsRepository().getCatalog();
+    validateFilters(filters, catalog);
+    return listingsRepository().getMapPoints(filters);
+  });
+}
+
+// El punto que la ficha puede dibujar en el mapa, o `null` si no corresponde.
+//
+// Las coordenadas de la propiedad son las que marcó la inmobiliaria, no la
+// dirección exacta. `mode` decide cómo se dibujan: con `exact`, un pin; con
+// cualquier otro, solo un círculo de `range` metros alrededor, sin pin.
+const EXACTO = "exact";
+
+export async function getUbicacionPublicada(listing: Listing): Promise<MapPoint | null> {
+  const { map } = listing;
+  if (!map.showMap || map.latitude === null || map.longitude === null) return null;
+  const exacto = map.mode === EXACTO;
+  return {
+    id: listing.id,
+    latitude: map.latitude,
+    longitude: map.longitude,
+    precision: exacto ? "exact" : "approx",
+    range: exacto ? null : map.range,
+    price: listing.price,
+    propertyType: listing.propertyType,
+    condition: listing.condition,
+  };
 }
 
 export async function getCatalog(): Promise<DataResult<Catalog>> {

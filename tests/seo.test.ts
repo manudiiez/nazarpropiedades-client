@@ -194,6 +194,7 @@ describe("datos estructurados", () => {
 
 describe("sitemap", () => {
   const facets: Facets = {
+    features: [],
     conditions: [
       { value: "sale", label: "Venta", count: 6 },
       { value: "rent", label: "Alquiler", count: 0 },

@@ -8,18 +8,14 @@ import { TarjetaDePropiedad } from "./tarjeta-de-propiedad";
 // pantalla (ver `SinResultados`), con el texto y los filtros aplicados.
 export function ListadoDePropiedades({
   listings,
-  // La hora, para las fechas relativas de las tarjetas. Ver el comentario en
-  // TarjetaDePropiedad: no se lee en el render de un componente.
-  ahora,
 }: {
   listings: ListingSummary[];
-  ahora: Date;
 }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
       {listings.map((listing) => (
         <li key={listing.id}>
-          <TarjetaDePropiedad listing={listing} ahora={ahora} />
+          <TarjetaDePropiedad listing={listing} />
         </li>
       ))}
     </ul>

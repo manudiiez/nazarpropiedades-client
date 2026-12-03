@@ -11,11 +11,13 @@ import {
   type CatalogEntry,
   type Facets,
   type FacetEntry,
+  type FeatureEntry,
   type Inquiry,
   type KeyAttributes,
   type Listing,
   type ListingSummary,
   type Location,
+  type MapPoint,
   type Money,
   type Photo,
   type PriceRange,
@@ -208,7 +210,39 @@ export function mapListingSummary(
     keyAttributes: mapKeyAttributes(item.key_attributes, `${path}.key_attributes`),
     coverPhoto:
       cover === null || cover === undefined ? null : mapPhoto(cover, `${path}.cover_photo`),
+    photoCount: asOptionalNumber(item.photo_count, `${path}.photo_count`),
   };
+}
+
+// Un punto de `GET /public/listings/map`. La API ya resolvió la privacidad
+// (ver MapPoint); acá solo se valida la forma.
+const PRECISIONES = ["exact", "approx"] as const;
+
+export function mapMapPoint(raw: unknown, path: string): MapPoint {
+  const item = asObject(raw, path);
+  return {
+    id: asNumber(item.id, `${path}.id`),
+    latitude: asNumber(item.latitude, `${path}.latitude`),
+    longitude: asNumber(item.longitude, `${path}.longitude`),
+    precision: asEnum(item.precision, `${path}.precision`, PRECISIONES),
+    range: asOptionalNumber(item.map_range, `${path}.map_range`),
+    price: money(item.price, item.currency, path),
+    propertyType: asString(item.property_type, `${path}.property_type`),
+    condition: asEnum(item.condition, `${path}.condition`, CONDITIONS),
+  };
+}
+
+// Un punto roto no tira abajo el mapa entero: se descarta ese.
+export function mapMapPoints(raw: unknown, path = "map"): MapPoint[] {
+  return asArrayOrEmpty(raw, path)
+    .map((item, i) => {
+      try {
+        return mapMapPoint(item, `${path}[${i}]`);
+      } catch {
+        return null;
+      }
+    })
+    .filter((point): point is MapPoint => point !== null);
 }
 
 function mapSibling(raw: unknown, path: string): SiblingListing {
@@ -271,6 +305,14 @@ function mapAmenityEntry(raw: unknown, path: string): AmenityEntry {
   };
 }
 
+function mapFeatureEntry(raw: unknown, path: string): FeatureEntry {
+  const item = asObject(raw, path);
+  return {
+    ...mapCatalogEntry(raw, path),
+    section: asOptionalString(item.section, `${path}.section`),
+  };
+}
+
 function mapProvince(raw: unknown, path: string): ProvinceEntry {
   const item = asObject(raw, path);
   return {
@@ -303,6 +345,7 @@ export function mapCatalog(raw: unknown, path = "catalogs"): Catalog {
     conditions: section("conditions", mapCatalogEntry),
     currencies: section("currencies", mapCatalogEntry),
     amenities: section("amenities", mapAmenityEntry),
+    features: section("features", mapFeatureEntry),
   };
 }
 
@@ -363,6 +406,10 @@ export function mapFacets(raw: unknown, path = "facets"): Facets {
     ),
     conditions: asArrayOrEmpty(item.conditions, `${path}.conditions`).map((entry, i) =>
       mapFacetEntry(entry, `${path}.conditions[${i}]`),
+    ),
+    // Vacío si la API todavía no lo manda (es un agregado del issue API #44).
+    features: asArrayOrEmpty(item.features, `${path}.features`).map((entry, i) =>
+      mapFacetEntry(entry, `${path}.features[${i}]`),
     ),
     priceRange: mapPriceRange(item.price_range, `${path}.price_range`),
     total: asNumber(item.total, `${path}.total`),

@@ -63,6 +63,7 @@ export function validateFilters(filters: ListingFilters, catalog: Catalog): void
   const checks: [string, string[] | undefined, ReadonlySet<string> | null][] = [
     ["propertyType", filters.propertyType, catalog.propertyTypes ? valueSet(catalog.propertyTypes) : null],
     ["amenities", filters.amenities, catalog.amenities ? valueSet(catalog.amenities) : null],
+    ["features", filters.features, catalog.features ? valueSet(catalog.features) : null],
     ["province", filters.province === undefined ? undefined : [filters.province], catalog.provinces ? provinces : null],
     ["department", filters.department, catalog.provinces ? departments : null],
     ["zone", filters.zone, catalog.provinces ? zones : null],

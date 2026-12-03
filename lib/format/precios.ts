@@ -1,6 +1,6 @@
 import { isRental, type Condition } from "@/lib/domain";
 import type { Money } from "@/lib/domain";
-import { esNumeroUtil, formatearEntero } from "./numeros";
+import { esNumeroUtil, formatearDecimal, formatearEntero } from "./numeros";
 
 // Reglas de este archivo, que no son negociables:
 //
@@ -40,6 +40,34 @@ export function formatearPrecioPorMes(
   const precio = formatearPrecio(money);
   if (precio === PRECIO_SIN_VALOR || !isRental(condition)) return precio;
   return `${precio} por mes`;
+}
+
+// Lo mismo que `formatearPrecioPorMes`, en dos partes: el diseño dibuja el
+// período más chico y en gris al lado del importe. Se arma con la misma regla
+// para que la tarjeta no pueda mostrar un alquiler sin su "por mes".
+export function partesDelPrecio(
+  money: Money | null | undefined,
+  condition: Condition,
+): { precio: string; periodo: string | null } {
+  const precio = formatearPrecio(money);
+  const periodo = precio !== PRECIO_SIN_VALOR && isRental(condition) ? "por mes" : null;
+  return { precio, periodo };
+}
+
+// El precio en un pin del mapa: tiene que entrar en una etiqueta chica.
+// "USD 845K", "USD 1,2M", "$ 450K". Mismas reglas que el largo: con su
+// moneda, sin convertir, y sin precio dice "Consultar".
+export function formatearPrecioCorto(money: Money | null | undefined): string {
+  if (money === null || money === undefined) return "Consultar";
+  if (!esNumeroUtil(money.amount) || money.amount <= 0) return "Consultar";
+  const { amount } = money;
+  const corto =
+    amount >= 1_000_000
+      ? `${formatearDecimal(Math.round(amount / 100_000) / 10)}M`
+      : amount >= 1_000
+        ? `${formatearEntero(Math.round(amount / 1_000))}K`
+        : formatearEntero(amount);
+  return `${prefijoDeMoneda(money.currency)} ${corto}`;
 }
 
 // Devuelve null cuando no hay expensas, para que el componente no dibuje la

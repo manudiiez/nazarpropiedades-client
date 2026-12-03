@@ -3,15 +3,16 @@ import type {
   Listing,
   ListingFilters,
   ListingSummary,
+  MapPoint,
   Page,
   PageRequest,
 } from "@/lib/domain";
 import type { ListingsRepository } from "../listings-repository";
 import { HttpClient, type RawPage } from "./client";
 import { NotFoundError } from "./errors";
-import { filtersToQuery, pageToQuery } from "./filters-to-query";
+import { filtersToMapQuery, filtersToQuery, pageToQuery } from "./filters-to-query";
 import { buildLabelIndex } from "./label-index";
-import { mapCatalog, mapListing, mapListingSummary } from "./mappers";
+import { mapCatalog, mapListing, mapListingSummary, mapMapPoints } from "./mappers";
 import type { QueryParams } from "./query";
 
 // El caché vive acá y no en HttpClient: los argumentos de una función con
@@ -94,6 +95,14 @@ async function fetchRawBatch(baseUrl: string, ids: number[]): Promise<RawPage<un
   });
 }
 
+async function fetchRawMap(baseUrl: string, query: QueryParams): Promise<unknown> {
+  "use cache";
+  // Mismo TTL que el listado: el mapa y la lista tienen que mostrar lo mismo.
+  cacheLife("minutes");
+  cacheTag("listings");
+  return fetchJson<unknown>(baseUrl, "/public/listings/map", query);
+}
+
 export function createHttpListingsRepository(baseUrl: string): ListingsRepository {
   // Las etiquetas de ubicación y tipo de propiedad no vienen en los listings:
   // se resuelven contra el catálogo al mapear. El catálogo está cacheado, así
@@ -144,6 +153,10 @@ export function createHttpListingsRepository(baseUrl: string): ListingsRepositor
       const acotados = ids.slice(0, 100);
       const [raw, index] = await Promise.all([fetchRawBatch(baseUrl, acotados), labels()]);
       return raw.items.map((item, i) => mapListingSummary(item, `batch[${i}]`, index));
+    },
+
+    async getMapPoints(filters: ListingFilters): Promise<MapPoint[]> {
+      return mapMapPoints(await fetchRawMap(baseUrl, filtersToMapQuery(filters)));
     },
   };
 }

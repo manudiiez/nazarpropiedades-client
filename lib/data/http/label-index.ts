@@ -15,6 +15,7 @@ export interface LabelIndex {
   departments: Map<string, string>;
   zones: Map<string, string>;
   amenities: Map<string, string>;
+  features: Map<string, string>;
 }
 
 function indexEntries(entries: readonly { value: string; label: string }[] | undefined): Map<string, string> {
@@ -42,6 +43,7 @@ export function buildLabelIndex(catalog: Catalog): LabelIndex {
     departments,
     zones,
     amenities: indexEntries(catalog.amenities),
+    features: indexEntries(catalog.features),
   };
 }
 

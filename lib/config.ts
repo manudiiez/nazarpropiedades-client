@@ -132,8 +132,134 @@ export function esProduccion(): boolean {
   return process.env.APP_ENV?.trim().toLowerCase() === "production";
 }
 
+// ── Datos de contacto de la inmobiliaria ───────────────────────────────────
+//
+// Email, WhatsApp, teléfono, dirección, horarios, redes y corredor responsable
+// salen de variables de entorno, nunca del código: cambian sin que cambie el
+// sitio, y un dato de contacto viejo en el código manda consultas a un número
+// que ya no atiende nadie.
+//
+// Son variables de RUNTIME (sin `NEXT_PUBLIC_`), como `SITE_URL`: la imagen se
+// construye sin ellas. Por eso todo componente que las lea tiene que estar
+// detrás de `await connection()`; si se prerenderiza, queda horneado el valor
+// del build, que es "no hay nada".
+//
+// Todas son opcionales. Lo que falta o es inválido vuelve `null` (con un aviso
+// en el log) y la UI no lo dibuja: es preferible un footer sin teléfono a un
+// link de WhatsApp roto.
+
+export interface Contacto {
+  email: string | null;
+  // Solo dígitos, con código de país: `5492611234567`. Es lo que pide wa.me.
+  whatsapp: string | null;
+  // Tal cual se lee: "(261) 423-0000".
+  telefono: string | null;
+  direccion: string | null;
+  horarios: string[];
+  instagram: string | null;
+  facebook: string | null;
+  corredor: { nombre: string; matricula: string } | null;
+}
+
+export const VARIABLES_DE_CONTACTO = {
+  email: "CONTACTO_EMAIL",
+  whatsapp: "CONTACTO_WHATSAPP",
+  telefono: "CONTACTO_TELEFONO",
+  direccion: "CONTACTO_DIRECCION",
+  horarios: "CONTACTO_HORARIOS",
+  instagram: "CONTACTO_INSTAGRAM",
+  facebook: "CONTACTO_FACEBOOK",
+  corredorNombre: "CORREDOR_NOMBRE",
+  corredorMatricula: "CORREDOR_MATRICULA",
+} as const;
+
+type Entorno = Record<string, string | undefined>;
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Pura, para poder testearla sin tocar `process.env`. `avisar` recibe el
+// motivo de cada valor descartado.
+export function parseContacto(
+  entorno: Entorno,
+  avisar: (mensaje: string) => void = () => {},
+): Contacto {
+  const V = VARIABLES_DE_CONTACTO;
+  const texto = (clave: string): string | null => {
+    const valor = entorno[clave]?.trim();
+    return valor === undefined || valor === "" ? null : valor;
+  };
+
+  const email = texto(V.email);
+  const emailValido = email !== null && EMAIL.test(email) ? email : null;
+  if (email !== null && emailValido === null) avisar(`${V.email} no es un email: "${email}"`);
+
+  // Se aceptan espacios, guiones, paréntesis y el "+" inicial, porque así se
+  // copia un número; lo que queda tienen que ser 10 a 15 dígitos (E.164).
+  const whatsappCrudo = texto(V.whatsapp);
+  const whatsappDigitos = whatsappCrudo?.replace(/[\s()+-]/g, "") ?? null;
+  const whatsapp =
+    whatsappDigitos !== null && /^\d{10,15}$/.test(whatsappDigitos) ? whatsappDigitos : null;
+  if (whatsappCrudo !== null && whatsapp === null) {
+    avisar(`${V.whatsapp} tiene que ser el número con código de país, por ejemplo 5492611234567: "${whatsappCrudo}"`);
+  }
+
+  // Un perfil de red es una URL https entera. Un "@usuario" suelto no es un link.
+  const red = (clave: string): string | null => {
+    const valor = texto(clave);
+    if (valor === null) return null;
+    try {
+      const url = new URL(valor);
+      if (url.protocol === "https:") return url.toString();
+    } catch {
+      // cae al aviso
+    }
+    avisar(`${clave} tiene que ser una URL https: "${valor}"`);
+    return null;
+  };
+
+  // Varios horarios separados por "|": "Lun a vie 9 a 18 h|Sáb 9:30 a 13 h".
+  const horarios = (texto(V.horarios) ?? "")
+    .split("|")
+    .map((horario) => horario.trim())
+    .filter((horario) => horario !== "");
+
+  // El corredor responsable va completo o no va: un nombre sin matrícula no
+  // cumple con lo que exige mostrar el colegio.
+  const nombre = texto(V.corredorNombre);
+  const matricula = texto(V.corredorMatricula);
+  if ((nombre === null) !== (matricula === null)) {
+    avisar(`${V.corredorNombre} y ${V.corredorMatricula} van juntas: falta una y no se muestra ninguna`);
+  }
+
+  return {
+    email: emailValido,
+    whatsapp,
+    telefono: texto(V.telefono),
+    direccion: texto(V.direccion),
+    horarios,
+    instagram: red(V.instagram),
+    facebook: red(V.facebook),
+    corredor: nombre !== null && matricula !== null ? { nombre, matricula } : null,
+  };
+}
+
+// Se lee en cada llamada (es barato) para no cachear un entorno viejo; los
+// avisos se dan una sola vez por proceso para no inundar el log.
+let contactoAvisado = false;
+
+export function getContacto(): Contacto {
+  const avisos: string[] = [];
+  const contacto = parseContacto(process.env, (mensaje) => avisos.push(mensaje));
+  if (!contactoAvisado && avisos.length > 0) {
+    contactoAvisado = true;
+    for (const aviso of avisos) console.warn(`[config] ${aviso}. Se ignora.`);
+  }
+  return contacto;
+}
+
 // Solo para los tests: permite releer el entorno.
 export function resetConfigCache(): void {
   cached = null;
   siteUrlAvisado = false;
+  contactoAvisado = false;
 }

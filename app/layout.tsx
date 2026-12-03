@@ -1,17 +1,19 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Jost } from "next/font/google";
+import { Pie } from "@/components/layout/pie";
 import { getSiteUrl } from "@/lib/config";
 import { DESCRIPCION_DEL_SITIO, NOMBRE_DEL_SITIO } from "@/lib/seo";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// La tipografía del design system. Solo los tres pesos que usa el diseño
+// (300 títulos, 400 texto, 500 énfasis): cada peso es un archivo más. La
+// variable la toma `--font-sans` en `globals.css`.
+const jost = Jost({
+  variable: "--font-jost",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  display: "swap",
 });
 
 // `generateMetadata` y no un `metadata` constante: `SITE_URL` es variable de
@@ -49,9 +51,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es-AR"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${jost.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col bg-canvas font-sans text-body text-ink">
+        {children}
+        {/* Por request: los datos de contacto son variables de runtime (ver Pie). */}
+        <Suspense fallback={null}>
+          <Pie />
+        </Suspense>
+      </body>
     </html>
   );
 }

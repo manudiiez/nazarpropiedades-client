@@ -32,7 +32,7 @@ export function FallaDeDatos({
           {/* La API caída se arregla reintentando; un payload roto devuelve lo
               mismo, y ofrecer el botón solo frustra. */}
           {failure.retryable ? <BotonReintentar /> : null}
-          <Link href="/" className="rounded border px-4 py-2">
+          <Link href="/" className="border px-4 py-2">
             Ir al inicio
           </Link>
         </>

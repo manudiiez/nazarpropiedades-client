@@ -25,9 +25,9 @@ export function PaginaDeEstado({
   como?: "main" | "section";
 }) {
   return (
-    <Elemento className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center gap-4 px-6 py-24 text-center">
-      <h1 className="text-2xl font-semibold">{titulo}</h1>
-      <p className="text-base">{mensaje}</p>
+    <Elemento className="mx-auto flex max-w-prose flex-1 flex-col items-center justify-center gap-4 px-6 py-24 text-center">
+      <h1 className="text-title-lg font-medium">{titulo}</h1>
+      <p className="text-body">{mensaje}</p>
       {acciones ? <div className="flex flex-wrap justify-center gap-3">{acciones}</div> : null}
     </Elemento>
   );

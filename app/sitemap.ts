@@ -31,6 +31,9 @@ const MAX_PEDIDOS = 20;
 // Con este tope estamos dos órdenes de magnitud abajo.
 const LIMITE_DE_NEXT = 50_000;
 
+// Las páginas institucionales: existen siempre, con o sin publicaciones.
+const PAGINAS_FIJAS = ["/propietarios", "/contacto"];
+
 async function urlsDelSitemap(): Promise<string[]> {
   "use cache";
   // Un crawler pasa cada varias horas; las propiedades nuevas entran igual por
@@ -40,7 +43,7 @@ async function urlsDelSitemap(): Promise<string[]> {
   cacheTag("listings", "sitemap");
 
   const facets = await getFacets();
-  const urls = urlsDeListados(facets.ok ? facets.data : null);
+  const urls = [...urlsDeListados(facets.ok ? facets.data : null), ...PAGINAS_FIJAS];
 
   for (let pagina = 1; pagina <= MAX_PEDIDOS; pagina++) {
     const resultado = await searchListings({}, { page: pagina, limit: MAX_PAGE_SIZE });

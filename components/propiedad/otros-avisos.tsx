@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Catalog, SiblingListing } from "@/lib/domain";
+import { LINK } from "@/components/ui/estilos";
 import { buildLabelIndex, labelFor } from "@/lib/data/http/label-index";
 import { formatearPrecioPorMes, urlDePropiedadPorId } from "@/lib/format";
 
@@ -27,20 +28,19 @@ export function OtrosAvisos({
   const labels = buildLabelIndex(catalog);
 
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold">Esta propiedad también está disponible</h2>
-      <ul className="flex flex-col gap-1">
-        {publicados.map((sibling) => (
-          <li key={sibling.id}>
-            <Link href={urlDePropiedadPorId(sibling.id)} className="underline">
-              {labelFor(labels.conditions, sibling.condition)}:{" "}
-              {/* El precio del otro aviso, con "por mes" si es alquiler: sin
-                  eso, un alquiler de 450.000 parece un precio de venta. */}
-              {formatearPrecioPorMes(sibling.price, sibling.condition)}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    // Debajo del precio, chico: es un dato del precio ("también se alquila
+    // a tanto"), no una sección.
+    <ul className="flex flex-col gap-1 text-ui text-ink-soft">
+      {publicados.map((sibling) => (
+        <li key={sibling.id}>
+          También en {labelFor(labels.conditions, sibling.condition).toLowerCase()}:{" "}
+          <Link href={urlDePropiedadPorId(sibling.id)} className={`${LINK} tabular-nums`}>
+            {/* Con "por mes" si es alquiler: sin eso, un alquiler de 450.000
+                parece un precio de venta. */}
+            {formatearPrecioPorMes(sibling.price, sibling.condition)}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -7,6 +7,7 @@ import {
   type GarageCount,
   type ListingFilters,
   type ListingSort,
+  type MapArea,
   type PageRequest,
   type RoomCount,
 } from "@/lib/domain";
@@ -37,13 +38,20 @@ export const PARAMS = {
   precioMax: "precio_max",
   superficieMin: "superficie_min",
   superficieMax: "superficie_max",
+  cubiertaMin: "cubierta_min",
+  cubiertaMax: "cubierta_max",
+  expensasMax: "expensas_max",
+  expensasMoneda: "expensas_moneda",
   dormitorios: "dormitorios",
   banos: "banos",
   cocheras: "cocheras",
   barrioCerrado: "barrio_cerrado",
   antiguedad: "antiguedad",
   amenities: "amenities",
+  caracteristicas: "caracteristicas",
   direccion: "direccion",
+  // El rectángulo de "Buscar en esta zona": `sur,oeste,norte,este`.
+  area: "area",
   orden: "orden",
   pagina: "pagina",
 } as const;
@@ -125,6 +133,7 @@ const ORDENES: readonly [ListingSort, string][] = [
   ["reciente", "reciente"],
   ["menor_precio", "menor_precio"],
   ["mayor_precio", "mayor_precio"],
+  ["mayor_superficie", "mayor_superficie"],
 ];
 
 // El orden por defecto no se serializa: una sola URL por contenido.
@@ -215,6 +224,7 @@ function conjuntosDelCatalogo(catalog: Catalog) {
     zonas: ubicacionesConocidas ? zonas : null,
     tipos: catalog.propertyTypes ? new Set(catalog.propertyTypes.map((t) => t.value)) : null,
     amenities: catalog.amenities ? new Set(catalog.amenities.map((a) => a.value)) : null,
+    caracteristicas: catalog.features ? new Set(catalog.features.map((f) => f.value)) : null,
   };
 }
 
@@ -310,6 +320,25 @@ function booleano(texto: string): boolean | undefined {
   return BOOLEANOS[texto.toLowerCase()];
 }
 
+// `sur,oeste,norte,este` en grados. Se valida todo: rangos posibles, el sur
+// al sur del norte. Un rectángulo que cruza el antimeridiano no lo soporta la
+// API, y en Mendoza no hace falta.
+function area(texto: string): MapArea | undefined {
+  const partes = texto.split(",").map((p) => p.trim());
+  if (partes.length !== 4 || partes.some((p) => !/^-?\d+(\.\d+)?$/.test(p))) return undefined;
+  const [latMin, lngMin, latMax, lngMax] = partes.map(Number);
+  const latOk = (n: number) => n >= -90 && n <= 90;
+  const lngOk = (n: number) => n >= -180 && n <= 180;
+  if (![latMin, latMax].every(latOk) || ![lngMin, lngMax].every(lngOk)) return undefined;
+  if (latMin >= latMax || lngMin >= lngMax) return undefined;
+  return { latMin, latMax, lngMin, lngMax };
+}
+
+// 4 decimales son ~11 m: más precisión no cambia la búsqueda y alarga la URL.
+export function areaAUrl({ latMin, lngMin, latMax, lngMax }: MapArea): string {
+  return [latMin, lngMin, latMax, lngMax].map((n) => Number(n.toFixed(4))).join(",");
+}
+
 export function filtrosDesdeSearchParams(
   params: SearchParamsInput,
   catalog: Catalog = {},
@@ -333,18 +362,28 @@ export function filtrosDesdeSearchParams(
     priceMax: numeroUnico(params, PARAMS.precioMax, descartes),
     totalAreaMin: numeroUnico(params, PARAMS.superficieMin, descartes),
     totalAreaMax: numeroUnico(params, PARAMS.superficieMax, descartes),
+    coveredAreaMin: numeroUnico(params, PARAMS.cubiertaMin, descartes),
+    coveredAreaMax: numeroUnico(params, PARAMS.cubiertaMax, descartes),
+    expensesMax: numeroUnico(params, PARAMS.expensasMax, descartes),
+    expensesCurrency: unico(params, PARAMS.expensasMoneda, (texto) => monedaDesdeUrl(texto.toLowerCase()), descartes),
     bedrooms: multiple(params, PARAMS.dormitorios, ambientesDesdeUrl, descartes),
     bathrooms: multiple(params, PARAMS.banos, ambientesDesdeUrl, descartes),
     garageCapacity: multiple(params, PARAMS.cocheras, cocherasDesdeUrl, descartes),
     gatedCommunity: unico(params, PARAMS.barrioCerrado, booleano, descartes),
     age: multiple(params, PARAMS.antiguedad, antiguedadDesdeUrl, descartes),
     amenities: multiple(params, PARAMS.amenities, delConjunto(conjuntos.amenities), descartes),
+    features: multiple(params, PARAMS.caracteristicas, delConjunto(conjuntos.caracteristicas), descartes),
+    area: unico(params, PARAMS.area, area, descartes),
     addressQuery: unico(params, PARAMS.direccion, (texto) => texto, descartes),
     // El orden siempre queda definido: así una URL sin `orden` y otra con
     // `orden=reciente` dan el mismo objeto, y el control del filtro tiene algo
     // que marcar como seleccionado.
     sort: unico(params, PARAMS.orden, ordenDesdeUrl, descartes) ?? ORDEN_POR_DEFECTO,
   };
+
+  // La moneda de las expensas sin monto no filtra nada: se descarta para que
+  // `?expensas_moneda=usd` sola dé los mismos filtros que la URL limpia.
+  if (filtros.expensesMax === undefined) filtros.expensesCurrency = undefined;
 
   // Las claves con `undefined` se sacan: así dos URLs equivalentes dan objetos
   // iguales y los tests de ida y vuelta pueden comparar con `toEqual`.
@@ -406,6 +445,15 @@ export function searchParamsDesdeFiltros(
   if (filtros.totalAreaMax !== undefined) {
     salida.append(PARAMS.superficieMax, String(filtros.totalAreaMax));
   }
+  if (filtros.coveredAreaMin !== undefined) salida.append(PARAMS.cubiertaMin, String(filtros.coveredAreaMin));
+  if (filtros.coveredAreaMax !== undefined) salida.append(PARAMS.cubiertaMax, String(filtros.coveredAreaMax));
+  if (filtros.expensesMax !== undefined) {
+    salida.append(PARAMS.expensasMax, String(filtros.expensesMax));
+    // La moneda de las expensas solo tiene sentido con un monto.
+    if (filtros.expensesCurrency !== undefined) {
+      salida.append(PARAMS.expensasMoneda, monedaAUrl(filtros.expensesCurrency));
+    }
+  }
   agregar(salida, PARAMS.dormitorios, lista(filtros.bedrooms, ambientesAUrl));
   agregar(salida, PARAMS.banos, lista(filtros.bathrooms, ambientesAUrl));
   agregar(salida, PARAMS.cocheras, lista(filtros.garageCapacity, cocherasAUrl));
@@ -414,6 +462,8 @@ export function searchParamsDesdeFiltros(
   }
   agregar(salida, PARAMS.antiguedad, lista(filtros.age, antiguedadAUrl));
   agregar(salida, PARAMS.amenities, lista(filtros.amenities, (valor) => valor));
+  agregar(salida, PARAMS.caracteristicas, lista(filtros.features, (valor) => valor));
+  if (filtros.area !== undefined) salida.append(PARAMS.area, areaAUrl(filtros.area));
 
   const direccion = filtros.addressQuery?.trim();
   if (direccion !== undefined && direccion !== "") salida.append(PARAMS.direccion, direccion);
