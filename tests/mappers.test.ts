@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   mapCatalog,
   mapFacets,
   mapListing,
+  mapListingSummaries,
   mapListingSummary,
   normalizeAddress,
 } from "@/lib/data/http/mappers";
@@ -280,5 +281,24 @@ describe("buildLabelIndex", () => {
   it("un catálogo vacío no rompe: todo cae al fallback", () => {
     const listing = mapListingSummary(respuestas.listado.data[0], "x", EMPTY_LABEL_INDEX);
     expect(listing.location.departmentLabel).toBe("Godoy Cruz");
+  });
+});
+
+describe("una propiedad mal cargada no tira abajo el listado", () => {
+  const base = ITEM_LISTADO as Record<string, unknown>;
+
+  it("descarta el key_attribute que no es escalar y conserva los demás", () => {
+    const item = { ...base, key_attributes: { bedrooms: "3", orientation: ["norte", "este"], age: { a: 1 } } };
+    const listing = mapListingSummary(item, "x", LABELS);
+    expect(listing.keyAttributes).toEqual({ bedrooms: 3 });
+  });
+
+  it("mapListingSummaries descarta solo la tarjeta rota", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const rota = { ...base, id: 999, price: "no es un precio" };
+    const items = mapListingSummaries([base, rota, base], "listings", LABELS);
+    expect(items).toHaveLength(2);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("listings[1]"), expect.anything());
+    error.mockRestore();
   });
 });

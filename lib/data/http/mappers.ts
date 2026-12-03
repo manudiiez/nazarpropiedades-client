@@ -143,7 +143,18 @@ function mapKeyAttributes(raw: unknown, path: string): KeyAttributes {
 
   for (const [key, value] of Object.entries(source)) {
     if (value === null || value === undefined || value === "") continue;
-    const parsed = attributeValue(value, `${path}.${key}`);
+    // `key_attributes` es un `dict[str, Any]` armado con el JSONB que escribió
+    // el CRM: un valor que no es escalar (una lista, un objeto) no puede
+    // tirar abajo la tarjeta, y con ella la página entera del listado. Pasó
+    // en producción: el listado y "Buscar en esta zona" mostraban "No
+    // pudimos mostrar esta información" en cuanto entraba una de esas
+    // propiedades. Se descarta ese atributo, como en la ficha.
+    let parsed: string | number | boolean;
+    try {
+      parsed = attributeValue(value, `${path}.${key}`);
+    } catch {
+      continue;
+    }
     result[key] = typeof parsed === "boolean" ? String(parsed) : parsed;
   }
 
@@ -212,6 +223,28 @@ export function mapListingSummary(
       cover === null || cover === undefined ? null : mapPhoto(cover, `${path}.cover_photo`),
     photoCount: asOptionalNumber(item.photo_count, `${path}.photo_count`),
   };
+}
+
+// Una tarjeta rota no tira abajo el listado entero: se descarta esa y se
+// loguea con el camino del campo, que es lo que dice qué arreglar en la API o
+// en el CRM. Sin esto, UNA propiedad mal cargada dejaba en "No pudimos
+// mostrar esta información" toda página (y toda zona del mapa) que la
+// incluyera. El total de la API no se corrige: la diferencia es una tarjeta.
+export function mapListingSummaries(
+  raw: unknown[],
+  path: string,
+  labels: LabelIndex,
+): ListingSummary[] {
+  return raw
+    .map((item, i) => {
+      try {
+        return mapListingSummary(item, `${path}[${i}]`, labels);
+      } catch (error) {
+        console.error(`[datos] se descarta ${path}[${i}]:`, error instanceof Error ? error.message : error);
+        return null;
+      }
+    })
+    .filter((item): item is ListingSummary => item !== null);
 }
 
 // Un punto de `GET /public/listings/map`. La API ya resolvió la privacidad
