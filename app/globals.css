@@ -210,6 +210,13 @@
     font-family: var(--font-sans);
   }
 
+  /* Con una `Capa` abierta (menú, filtros, guardados, galería) la página de
+   * atrás no scrollea: el único scroll es el del panel. Es CSS y no un
+   * `overflow` puesto por JavaScript para que valga también sin JS. */
+  html:has(:popover-open) {
+    overflow: hidden;
+  }
+
   /* Tailwind v4 dejó los botones con el cursor por defecto. Acá todo lo que
    * se toca muestra la mano; deshabilitado, no. */
   button:not(:disabled),
@@ -242,5 +249,76 @@
   /* Safari anterior a 18.2 no conoce `scrollbar-width`. */
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* El `<select>` del sitio (ver `components/ui/selector.tsx`). Siempre sin la
+ * flecha del navegador: el chevron lo dibuja el componente. Donde existe el
+ * select personalizable (`appearance: base-select`, Chrome/Edge 135+) la lista
+ * también va con el sistema: recta, con la línea cálida y la sombra de los
+ * desplegables. En el resto la lista es la nativa, que en el celular es la
+ * rueda del sistema y está bien que lo sea. Sin JavaScript en ningún caso.
+ *
+ * El lugar del chevron (`pr-10`) lo pone el componente y no esta utilidad:
+ * con el `px` de `CAMPO` en el mismo elemento, cuál gana depende del orden
+ * en que Tailwind emite las dos, no del string (ver CLAUDE.md).
+ *
+ * El picker no se anima: el compilador de CSS rechaza
+ * `::picker(select):popover-open`, que es lo que haría falta. */
+@utility selector {
+  appearance: none;
+  text-overflow: ellipsis;
+
+  @supports (appearance: base-select) {
+    &,
+    &::picker(select) {
+      appearance: base-select;
+    }
+
+    /* El select personalizable acomoda el texto arriba, como un bloque. */
+    & {
+      display: flex;
+      align-items: center;
+    }
+
+    &::picker-icon {
+      display: none;
+    }
+
+    &::picker(select) {
+      margin-block: --spacing(1);
+      max-height: --spacing(80);
+      border: 1px solid var(--color-line);
+      background-color: var(--color-surface);
+      padding-block: --spacing(1);
+      box-shadow: var(--shadow-popover);
+    }
+
+    & option {
+      display: flex;
+      min-height: --spacing(11);
+      align-items: center;
+      gap: --spacing(2.5);
+      padding-inline: --spacing(3.5);
+      font-size: var(--text-body);
+      color: var(--color-ink);
+      cursor: pointer;
+    }
+
+    & option:hover,
+    & option:focus-visible {
+      outline: none;
+      background-color: var(--color-canvas);
+    }
+
+    & option:checked {
+      font-weight: 500;
+    }
+
+    & option::checkmark {
+      order: 1;
+      margin-inline-start: auto;
+      color: var(--color-accent);
+    }
   }
 }

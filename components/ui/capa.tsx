@@ -22,8 +22,9 @@ const ALINEACION = {
   abajo: "items-end",
   // Paneles laterales de desktop.
   derecha: "justify-end",
-  // Modales.
-  centro: "items-center justify-center p-4",
+  // Modales. Son los únicos que pueden quedar más altos que la pantalla
+  // (un teclado abierto en mobile) y no tienen scroll propio: scrollea la capa.
+  centro: "items-center justify-center overflow-y-auto p-4",
 } as const;
 
 export function cerrarCapa(id: string): void {
@@ -73,9 +74,13 @@ export function Capa({
       onClick={(evento) => {
         if (evento.target === capa.current) capa.current.hidePopover();
       }}
-      // El popover trae márgenes, borde y tamaño del navegador: se resetean
-      // para que cubra la pantalla. El fondo oscuro y desenfocado es la capa.
-      className={`fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none border-0 bg-ink/60 p-0 text-ink backdrop-blur-fondo open:flex ${ALINEACION[posicion]}`}
+      // El popover trae márgenes, borde, tamaño y `overflow: auto` del
+      // navegador: se resetean para que cubra la pantalla y no sume un scroll
+      // propio al del panel. `overscroll-contain` corta el encadenamiento: al
+      // llegar al final de la lista no se pone a scrollear la página de atrás
+      // (que además queda trabada, ver `globals.css`). El fondo oscuro y
+      // desenfocado es la capa.
+      className={`fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-contain border-0 bg-ink/60 p-0 text-ink backdrop-blur-fondo open:flex ${ALINEACION[posicion]}`}
     >
       <div className={panel}>{children}</div>
     </div>
