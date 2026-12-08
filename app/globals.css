@@ -210,6 +210,13 @@
     font-family: var(--font-sans);
   }
 
+  /* Con una `Capa` abierta (menú, filtros, guardados, galería) la página de
+   * atrás no scrollea: el único scroll es el del panel. Es CSS y no un
+   * `overflow` puesto por JavaScript para que valga también sin JS. */
+  html:has(:popover-open) {
+    overflow: hidden;
+  }
+
   /* Tailwind v4 dejó los botones con el cursor por defecto. Acá todo lo que
    * se toca muestra la mano; deshabilitado, no. */
   button:not(:disabled),
