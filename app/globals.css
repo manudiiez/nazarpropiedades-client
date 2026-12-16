@@ -264,13 +264,21 @@
  * en que Tailwind emite las dos, no del string (ver CLAUDE.md).
  *
  * El picker no se anima: el compilador de CSS rechaza
- * `::picker(select):popover-open`, que es lo que haría falta. */
+ * `::picker(select):popover-open`, que es lo que haría falta.
+ *
+ * Nada de listas `&, &::picker(select)`: el compilador de Next (no el de
+ * Tailwind) descarta la utilidad ENTERA, `appearance: none` incluido, sin
+ * error. Así el select de la home salía con dos flechas. Cada selector va en
+ * su propio bloque. */
 @utility selector {
   appearance: none;
   text-overflow: ellipsis;
 
   @supports (appearance: base-select) {
-    &,
+    & {
+      appearance: base-select;
+    }
+
     &::picker(select) {
       appearance: base-select;
     }
