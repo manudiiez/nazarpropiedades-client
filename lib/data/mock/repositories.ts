@@ -3,6 +3,7 @@ import {
   MAX_PAGE_SIZE,
   type Catalog,
   type CatalogSection,
+  type DepartmentHighlight,
   type Facets,
   type Inquiry,
   type Listing,
@@ -17,7 +18,7 @@ import type { CatalogsRepository } from "../catalogs-repository";
 import type { InquiriesRepository } from "../inquiries-repository";
 import type { ListingsRepository } from "../listings-repository";
 import { buildLabelIndex } from "../http/label-index";
-import { mapCatalog, mapFacets, mapInquiry, mapListing, mapListingSummary, mapMapPoints } from "../http/mappers";
+import { mapCatalog, mapDepartmentHighlights, mapFacets, mapInquiry, mapListing, mapListingSummary, mapMapPoints } from "../http/mappers";
 import { matchesFilters, puntoPublicado, sortListings, type RawListing } from "./filtering";
 import catalogFixture from "./fixtures/catalog.json";
 import listingsFixture from "./fixtures/listings.json";
@@ -143,8 +144,47 @@ export function createMockListingsRepository(): ListingsRepository {
   };
 }
 
+// La portada de un departamento, con el mismo orden de preferencia que la
+// API: la venta en USD más cara, la venta en ARS más cara y, si no hay, la
+// publicación más reciente. Siempre una con foto.
+function portadaDelDepartamento(activos: RawListing[], departamento: string): unknown {
+  const conFoto = activos.filter(
+    (listing) => listing.department === departamento && listing.cover_photo !== null && listing.cover_photo !== undefined,
+  );
+  const masCara = (currency: string) =>
+    conFoto
+      .filter((listing) => listing.condition === "sale" && listing.currency === currency)
+      .sort((a, b) => Number(b.price) - Number(a.price))[0];
+  const masReciente = [...conFoto].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+  const elegida = masCara("USD") ?? masCara("ARS") ?? masReciente;
+  if (elegida === undefined) return null;
+  const foto = elegida.cover_photo as RawListing;
+  return { url: foto.url, thumbnail_url: foto.thumbnail_url, listing_id: elegida.id };
+}
+
 export function createMockCatalogsRepository(): CatalogsRepository {
-  return {
+  const repositorio: CatalogsRepository = {
+    // Se derivan de las facets (mismos conteos y etiquetas) más la portada.
+    async getDepartmentHighlights(limit: number): Promise<DepartmentHighlight[]> {
+      const activos = RAW_LISTINGS.filter((listing) => listing.status === "active");
+      const facets = await repositorio.getFacets();
+      const departamentos = facets.provinces
+        .flatMap((province) =>
+          province.departments.map((department) => ({
+            province: province.value,
+            value: department.value,
+            label: department.label,
+            count: department.count,
+            cover: portadaDelDepartamento(activos, department.value),
+          })),
+        )
+        .filter((department) => department.count > 0)
+        // Como la API: por cantidad y, si empatan, por etiqueta.
+        .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "es"))
+        .slice(0, Math.min(Math.max(1, limit), 20));
+      return mapDepartmentHighlights(departamentos);
+    },
+
     async getCatalog(sections?: CatalogSection[]): Promise<Catalog> {
       if (sections === undefined || sections.length === 0) return CATALOG;
 
@@ -236,6 +276,7 @@ export function createMockCatalogsRepository(): CatalogsRepository {
       });
     },
   };
+  return repositorio;
 }
 
 export function createMockInquiriesRepository(): InquiriesRepository {

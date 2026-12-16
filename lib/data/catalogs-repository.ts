@@ -1,4 +1,4 @@
-import type { Catalog, CatalogSection, Facets } from "@/lib/domain";
+import type { Catalog, CatalogSection, DepartmentHighlight, Facets } from "@/lib/domain";
 
 // El catálogo (universo completo de opciones con sus etiquetas) y las facets
 // (lo que hay publicado, con conteos). Van juntos porque los dos alimentan el
@@ -9,4 +9,8 @@ export interface CatalogsRepository {
   getCatalog(sections?: CatalogSection[]): Promise<Catalog>;
 
   getFacets(): Promise<Facets>;
+
+  // Los departamentos con publicaciones, de más a menos, con una foto de
+  // portada. `limit` lo recorta la API a 20.
+  getDepartmentHighlights(limit: number): Promise<DepartmentHighlight[]>;
 }
