@@ -24,6 +24,8 @@ export const BOTON = {
   oscuroCompacto: `${BASE} h-11 bg-ink px-5 text-ui font-normal tracking-wide text-white hover:bg-ink/85`,
   // Botón de borde: Reintentar, Ir al inicio.
   contorno: `${BASE} h-11 border border-ink px-5 text-body hover:bg-ink hover:text-white`,
+  // Círculo de 44px con un ícono adentro: las redes del footer.
+  icono: `${BASE} size-11 rounded-full border border-line-strong text-ink hover:border-ink hover:bg-ink hover:text-white`,
 } as const;
 
 // Un link de texto subrayado ("Ver las 127").

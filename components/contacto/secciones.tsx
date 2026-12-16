@@ -155,7 +155,9 @@ function ConsultaRecibida() {
 export async function Oficina() {
   await connection();
   const { direccion, horarios } = getContacto();
-  if (direccion === null && horarios.length === 0) return null;
+  // Sin dirección no hay oficina: los horarios solos ("Atención 24/7") ya
+  // salen como detalle del canal de teléfono.
+  if (direccion === null) return null;
 
   return (
     <section
