@@ -166,7 +166,7 @@ function FormularioMobile({ datos }: { datos: DatosDelFiltro }) {
             Limpiar
           </Link>
         </div>
-        <div className="flex flex-1 flex-col gap-6.5 overflow-y-auto px-4 pt-5 pb-6">
+        <div className="flex min-h-0 flex-1 flex-col gap-6.5 overflow-y-auto overscroll-contain px-4 pt-5 pb-6">
           <SeccionOtrasOperaciones datos={datos} />
           <SeccionTipo datos={datos} como="pildoras" />
           <SeccionDepartamento datos={datos} como="pildoras" />
@@ -277,7 +277,7 @@ function FormularioDesktop({ datos }: { datos: DatosDelFiltro }) {
             <IconoCerrar className="size-4.5" />
           </button>
         </div>
-        <div className="flex flex-1 flex-col gap-7 overflow-y-auto px-7 pt-6 pb-8">
+        <div className="flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain px-7 pt-6 pb-8">
           <SeccionOtrasOperaciones datos={datos} />
           <SeccionesExtra datos={datos} />
         </div>

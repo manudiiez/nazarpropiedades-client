@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Encabezado } from "@/components/layout/encabezado";
 import { BOTON, CAMPO } from "@/components/ui/estilos";
 import { IconoBuscar } from "@/components/ui/iconos";
+import { Selector } from "@/components/ui/selector";
 import { aplicarFiltros } from "@/lib/actions/filtros";
 import { FOTOS_DEL_HERO } from "@/lib/contenido/home";
 import { getFacets } from "@/lib/data/queries";
@@ -123,11 +124,11 @@ async function TiposConPublicaciones() {
 
 function SelectorDeTipo({ opciones }: { opciones: { value: string; label: string }[] }) {
   return (
-    <select
+    <Selector
       name={PARAMS.tipo}
       aria-label="Tipo de propiedad"
       defaultValue=""
-      className={`${CAMPO} md:h-15 md:border-0 md:px-4`}
+      className={`${CAMPO} md:h-15 md:border-0 md:pl-4`}
     >
       <option value="">Tipo: todos</option>
       {opciones.map((tipo) => (
@@ -135,6 +136,6 @@ function SelectorDeTipo({ opciones }: { opciones: { value: string; label: string
           {tipo.label}
         </option>
       ))}
-    </select>
+    </Selector>
   );
 }
