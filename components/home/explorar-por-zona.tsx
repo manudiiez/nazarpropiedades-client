@@ -3,24 +3,28 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Contenedor, TituloDeSeccion } from "@/components/ui/contenedor";
 import { IconoFlecha } from "@/components/ui/iconos";
-import { FOTOS_DE_DEPARTAMENTOS, departamentosDestacados } from "@/lib/contenido/home";
-import { getFacets } from "@/lib/data/queries";
+import { getDepartmentHighlights } from "@/lib/data/queries";
 import { urlDelListado } from "@/lib/filters";
 import { pluralizar } from "@/lib/format";
 
-// Los departamentos con más publicaciones, con foto y conteo. Salen de facets
-// (etiqueta y conteo de la API), no de una lista en el front: si mañana Maipú
-// tiene más que Las Heras, cambia solo.
+// Los departamentos con más publicaciones, con foto y conteo. Todo sale de
+// GET /public/departments/highlights (API #82): cuáles, en qué orden, la
+// etiqueta, el conteo y la foto (la portada de la venta más cara del
+// departamento). Si mañana Maipú tiene más que Las Heras, cambia solo.
 //
-// Sin facets no hay bloque: sin conteos no se sabe cuáles tienen propiedades,
-// y seis links que pueden dar una lista vacía no son un atajo.
+// Ese endpoint se cachea por horas y la API no lo invalida al publicar, así
+// que el conteo puede ir unas horas atrás del listado: decidido así, es una
+// vitrina. Por eso NO se cruza con facets.
+//
+// Sin datos no hay bloque: seis links que pueden dar una lista vacía no son
+// un atajo. Un departamento sin foto va con el fondo `stone`.
 const CANTIDAD = 6;
 
 export async function ExplorarPorZona() {
   await connection();
-  const facets = await getFacets();
-  if (!facets.ok) return null;
-  const departamentos = departamentosDestacados(facets.data, CANTIDAD);
+  const resultado = await getDepartmentHighlights(CANTIDAD);
+  if (!resultado.ok) return null;
+  const departamentos = resultado.data.filter((departamento) => departamento.count > 0).slice(0, CANTIDAD);
   if (departamentos.length === 0) return null;
 
   return (
@@ -29,7 +33,9 @@ export async function ExplorarPorZona() {
         <TituloDeSeccion id="explorar-por-zona">Explorar por zona</TituloDeSeccion>
         <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-6">
           {departamentos.map((departamento) => {
-            const foto = FOTOS_DE_DEPARTAMENTOS[departamento.value];
+            // `url` y no `thumbnailUrl`: la miniatura mide 400x300 y la
+            // tarjeta llega a ~420px de ancho en desktop.
+            const foto = departamento.cover?.url;
             return (
               <li key={departamento.value}>
                 <Link
@@ -46,8 +52,6 @@ export async function ExplorarPorZona() {
                         alt=""
                         fill
                         sizes="(min-width: 735px) 33vw, 50vw"
-                        // TODO: fotos propias (ver lib/contenido/home.ts).
-                        unoptimized
                         className="object-cover transition-transform duration-500 group-hover:scale-103"
                       />
                     )}

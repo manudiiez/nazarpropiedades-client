@@ -78,27 +78,21 @@ describe("traducción a la API", () => {
 describe("puntos del mapa", () => {
   it("un punto con forma rota se descarta sin tirar el resto", () => {
     const puntos = mapMapPoints([
-      { id: 1, latitude: -32.9, longitude: -68.8, precision: "exact", map_range: null, price: "100.00", currency: "USD", property_type: "house", condition: "sale" },
-      { id: 2, latitude: "no", longitude: -68.8, precision: "exact", price: "1", currency: "USD", property_type: "house", condition: "sale" },
+      { id: 1, latitude: -32.9, longitude: -68.8, price: "100.00", currency: "USD", property_type: "house", condition: "sale" },
+      { id: 2, latitude: "no", longitude: -68.8, price: "1", currency: "USD", property_type: "house", condition: "sale" },
     ]);
     expect(puntos.map((p) => p.id)).toEqual([1]);
   });
 
-  // La regla que importa: en modo área, la coordenada real no sale nunca.
-  it("el mock nunca publica la coordenada real de una propiedad en modo área", () => {
+  // Sin `show_map` no sale ningún punto; con él, la coordenada tal cual.
+  it("el mock publica el punto exacto solo con show_map", () => {
     for (const listing of listings as Record<string, unknown>[]) {
       const punto = puntoPublicado(listing);
       if (listing.show_map !== true || listing.latitude == null) {
         expect(punto).toBeNull();
         continue;
       }
-      if (listing.map_mode === "exact") {
-        expect(punto).toMatchObject({ latitude: listing.latitude, longitude: listing.longitude, precision: "exact" });
-      } else {
-        expect(punto?.precision).toBe("approx");
-        expect(punto?.latitude).not.toBe(listing.latitude);
-        expect(punto?.longitude).not.toBe(listing.longitude);
-      }
+      expect(punto).toEqual({ latitude: listing.latitude, longitude: listing.longitude });
     }
   });
 });

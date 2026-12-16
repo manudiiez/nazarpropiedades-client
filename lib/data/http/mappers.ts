@@ -9,6 +9,7 @@ import {
   type AttributeItem,
   type Catalog,
   type CatalogEntry,
+  type DepartmentHighlight,
   type Facets,
   type FacetEntry,
   type FeatureEntry,
@@ -247,9 +248,7 @@ export function mapListingSummaries(
     .filter((item): item is ListingSummary => item !== null);
 }
 
-// Un punto de `GET /public/listings/map`. La API ya resolvió la privacidad
-// (ver MapPoint); acá solo se valida la forma.
-const PRECISIONES = ["exact", "approx"] as const;
+// Un punto de `GET /public/listings/map`; acá solo se valida la forma.
 
 export function mapMapPoint(raw: unknown, path: string): MapPoint {
   const item = asObject(raw, path);
@@ -257,8 +256,6 @@ export function mapMapPoint(raw: unknown, path: string): MapPoint {
     id: asNumber(item.id, `${path}.id`),
     latitude: asNumber(item.latitude, `${path}.latitude`),
     longitude: asNumber(item.longitude, `${path}.longitude`),
-    precision: asEnum(item.precision, `${path}.precision`, PRECISIONES),
-    range: asOptionalNumber(item.map_range, `${path}.map_range`),
     price: money(item.price, item.currency, path),
     propertyType: asString(item.property_type, `${path}.property_type`),
     condition: asEnum(item.condition, `${path}.condition`, CONDITIONS),
@@ -300,8 +297,6 @@ export function mapListing(raw: unknown, path: string, labels: LabelIndex): List
       showMap: asOptionalBoolean(item.show_map, `${path}.show_map`, false),
       latitude: asOptionalNumber(item.latitude, `${path}.latitude`),
       longitude: asOptionalNumber(item.longitude, `${path}.longitude`),
-      mode: asOptionalString(item.map_mode, `${path}.map_mode`),
-      range: asOptionalNumber(item.map_range, `${path}.map_range`),
     },
     videoUrl: asOptionalString(item.video_url, `${path}.video_url`),
     tour360Url: asOptionalString(item.tour360_url, `${path}.tour360_url`),
@@ -447,6 +442,35 @@ export function mapFacets(raw: unknown, path = "facets"): Facets {
     priceRange: mapPriceRange(item.price_range, `${path}.price_range`),
     total: asNumber(item.total, `${path}.total`),
   };
+}
+
+// ------------------------------------------------- departamentos destacados
+
+// Una portada que no se puede leer se descarta (la tarjeta va sin foto) en vez
+// de tirar abajo la sección entera: es una foto de vitrina.
+function mapHighlightCover(raw: unknown, path: string): DepartmentHighlight["cover"] {
+  if (raw === null || raw === undefined) return null;
+  try {
+    const cover = asObject(raw, path);
+    return {
+      url: asString(cover.url, `${path}.url`),
+      thumbnailUrl: asOptionalString(cover.thumbnail_url, `${path}.thumbnail_url`),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function mapDepartmentHighlights(raw: unknown, path = "departments_highlights"): DepartmentHighlight[] {
+  return asArrayOrEmpty(raw, path).map((entry, i) => {
+    const itemPath = `${path}[${i}]`;
+    const item = asObject(entry, itemPath);
+    return {
+      ...mapFacetEntry(entry, itemPath),
+      province: asString(item.province, `${itemPath}.province`),
+      cover: mapHighlightCover(item.cover, `${itemPath}.cover`),
+    };
+  });
 }
 
 // -------------------------------------------------------------- consultas

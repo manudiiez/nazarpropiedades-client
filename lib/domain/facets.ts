@@ -51,3 +51,18 @@ export interface Facets {
   priceRange: PriceRange;
   total: number;
 }
+
+// GET /public/departments/highlights: los departamentos con publicaciones, de
+// más a menos, cada uno con una foto de portada para la home ("Explorar por
+// zona"). La foto es la de la venta en USD más cara (si no hay, la venta en
+// ARS más cara, y si no, la publicación más reciente), siempre una que tenga
+// foto procesada. `cover` es null si ninguna la tiene.
+//
+// La API lo cachea 6 h y NO lo invalida al publicar: `count` puede estar
+// atrasado unas horas respecto de facets. Es a propósito (es una vitrina, no
+// un filtro).
+export interface DepartmentHighlight extends FacetEntry {
+  // El slug de la provincia: el link al listado la necesita.
+  province: string;
+  cover: { url: string; thumbnailUrl: string | null } | null;
+}

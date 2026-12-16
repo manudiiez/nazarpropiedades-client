@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { Equipo } from "@/components/equipo";
 import { HeroDePropietarios } from "@/components/propietarios/hero";
 import { HablarDirecto, Pasos, Testimonio, Valores } from "@/components/propietarios/secciones";
 import { RUTA_PROPIETARIOS } from "@/lib/forms/propietarios";
@@ -39,6 +40,7 @@ export default function PropietariosPage({ searchParams }: PageProps<"/propietar
       <Valores />
       <Pasos />
       <Testimonio />
+      <Equipo />
       <HablarDirecto />
     </main>
   );

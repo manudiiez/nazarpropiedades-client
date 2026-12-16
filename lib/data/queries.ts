@@ -1,5 +1,6 @@
 import type {
   Catalog,
+  DepartmentHighlight,
   Facets,
   Inquiry,
   Listing,
@@ -78,23 +79,16 @@ export async function getMapPoints(filters: ListingFilters = {}): Promise<DataRe
   });
 }
 
-// El punto que la ficha puede dibujar en el mapa, o `null` si no corresponde.
-//
-// Las coordenadas de la propiedad son las que marcó la inmobiliaria, no la
-// dirección exacta. `mode` decide cómo se dibujan: con `exact`, un pin; con
-// cualquier otro, solo un círculo de `range` metros alrededor, sin pin.
-const EXACTO = "exact";
+// El punto que la ficha puede dibujar en el mapa, o `null` si no corresponde
+// (`showMap: false` o sin coordenadas). Siempre es la ubicación exacta.
 
 export async function getUbicacionPublicada(listing: Listing): Promise<MapPoint | null> {
   const { map } = listing;
   if (!map.showMap || map.latitude === null || map.longitude === null) return null;
-  const exacto = map.mode === EXACTO;
   return {
     id: listing.id,
     latitude: map.latitude,
     longitude: map.longitude,
-    precision: exacto ? "exact" : "approx",
-    range: exacto ? null : map.range,
     price: listing.price,
     propertyType: listing.propertyType,
     condition: listing.condition,
@@ -116,6 +110,12 @@ export async function getCatalog(): Promise<DataResult<Catalog>> {
 
 export async function getFacets(): Promise<DataResult<Facets>> {
   return attempt("getFacets", () => catalogsRepository().getFacets());
+}
+
+// La vitrina de "Explorar por zona". DataResult y no `attemptOr`: sin datos la
+// sección no se dibuja, y eso lo decide el componente.
+export async function getDepartmentHighlights(limit: number): Promise<DataResult<DepartmentHighlight[]>> {
+  return attempt("getDepartmentHighlights", () => catalogsRepository().getDepartmentHighlights(limit));
 }
 
 // El formulario necesita saber por qué falló para marcar el campo, así que

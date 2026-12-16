@@ -8,9 +8,17 @@ import { ProveedorDeSeleccion } from "./seleccion";
 // Cómo se reparten la lista y el mapa. Diseño: "Catalogo 6b", modos results,
 // grid y map (mobile).
 //
-// - Desktop: lista al 60% y mapa al 40%, fijo mientras se baja por la lista.
-//   "Grilla" lo saca y la lista ocupa todo el ancho, en 3 o 4 columnas.
-// - Mobile y tablet: la lista, y un botón abajo que cambia a ver el mapa.
+// Se arranca siempre en la grilla (#70), y el mapa se abre a pedido con el
+// botón flotante "Ver mapa", abajo al centro en todos los anchos:
+// - Desktop: con el mapa, lista al 60% y mapa al 40%, fijo mientras se baja
+//   por la lista. Sin él, la lista ocupa todo el ancho, en 3 o 4 columnas.
+//   El selector Grilla | Mapa de arriba maneja el mismo estado que el botón.
+// - Mobile y tablet: el mapa reemplaza a la lista debajo de los filtros.
+//
+// La excepción es una búsqueda por área ("Buscar en esta zona", o un link
+// compartido con `?area=`): arranca con el mapa, para no perder de vista el
+// área que se marcó. Mientras el mapa no se abre no se monta, y MapLibre
+// (que se importa al montar) no se descarga.
 //
 // Se monta UN solo mapa, según el ancho: dos (uno escondido con CSS)
 // cargarían MapLibre y los mapas dos veces. El servidor no sabe el ancho, y
@@ -47,8 +55,7 @@ export function VistaDeResultados({
   total: number;
 }) {
   const esDesktop = useSyncExternalStore(suscribirAncho, () => window.matchMedia(DESKTOP).matches, () => false);
-  const [conMapa, setConMapa] = useState(true);
-  const [mapaEnMovil, setMapaEnMovil] = useState(false);
+  const [conMapa, setConMapa] = useState(area !== undefined);
 
   const mapa = <MapaDeResultados puntos={puntos} falla={falla} query={query} area={area} total={total} />;
 
@@ -82,10 +89,10 @@ export function VistaDeResultados({
           </div>
           {/* En mobile, con el mapa abierto la lista se esconde (no se
               desmonta: "Cargar más" conserva lo que sumó). */}
-          <div className={!esDesktop && mapaEnMovil ? "hidden" : ""}>{lista}</div>
+          <div className={!esDesktop && conMapa ? "hidden" : ""}>{lista}</div>
           {/* El mapa en mobile ocupa la pantalla debajo de los filtros. La
               altura descuenta la barra de filtros fija: no tiene token. */}
-          {!esDesktop && mapaEnMovil ? <div className="-mx-4 h-[calc(100svh-11rem)] md:-mx-10">{mapa}</div> : null}
+          {!esDesktop && conMapa ? <div className="-mx-4 h-[calc(100svh-11rem)] md:-mx-10">{mapa}</div> : null}
         </div>
 
         {esDesktop && conMapa ? (
@@ -97,19 +104,22 @@ export function VistaDeResultados({
         ) : null}
       </div>
 
-      {/* Mapa / Lista en mobile: abajo al centro, como en el diseño. */}
-      {esDesktop ? null : (
-        <button
-          type="button"
-          onClick={() => {
-            setMapaEnMovil(!mapaEnMovil);
-            window.scrollTo({ top: 0 });
-          }}
-          className="fixed bottom-6 left-1/2 z-30 flex h-12 -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 text-ui font-medium text-white shadow-modal"
-        >
-          {mapaEnMovil ? "Lista" : "Mapa"}
-        </button>
-      )}
+      {/* Ver mapa / Ver lista: abajo al centro en todos los anchos, como el
+          de mobile del diseño. En desktop la lista sigue a la vista con el
+          mapa abierto, así que el regreso es a la "grilla", como en el
+          selector de arriba. */}
+      <button
+        type="button"
+        onClick={() => {
+          setConMapa(!conMapa);
+          // En mobile el mapa reemplaza a la lista: sin esto se abriría
+          // a la altura por la que se iba bajando.
+          if (!esDesktop) window.scrollTo({ top: 0 });
+        }}
+        className="fixed bottom-6 left-1/2 z-30 flex h-12 -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 text-ui font-medium text-white shadow-modal lg:bottom-10"
+      >
+        {conMapa ? (esDesktop ? "Ver grilla" : "Ver lista") : "Ver mapa"}
+      </button>
     </ProveedorDeSeleccion>
   );
 }

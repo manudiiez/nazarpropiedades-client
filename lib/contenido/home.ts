@@ -66,20 +66,8 @@ export const BUSQUEDAS_FRECUENTES: readonly BusquedaFrecuente[] = [
   },
 ];
 
-// TODO: fotos propias de cada departamento. Las claves son los slugs de la API;
-// un departamento sin foto se dibuja con el fondo `stone`.
-export const FOTOS_DE_DEPARTAMENTOS: Readonly<Record<string, string>> = {
-  capital: fotoDeReferencia("1522708323590-d24dbb6b0267"),
-  godoy_cruz: fotoDeReferencia("1568605114967-8130f3a36994"),
-  lujan_de_cuyo: fotoDeReferencia("1506377247377-2a5b3b417ebb"),
-  guaymallen: fotoDeReferencia("1564013799919-ab600027ffc6"),
-  maipu: fotoDeReferencia("1560493676-04071c5f467b"),
-  las_heras: fotoDeReferencia("1464822759023-fed622ff2c3b"),
-};
-
-// TODO: cifras y reseñas reales. Hasta que la inmobiliaria las confirme,
-// `confirmado: false` hace que la home las marque como "de ejemplo", igual que
-// el diseño: una reseña inventada publicada como real es publicidad engañosa.
+// Las cifras las dio la inmobiliaria. Las reseñas son reales, de clientes por WhatsApp. Van sin el nombre del
+// cliente (a pedido de la inmobiliaria), solo con la zona.
 export interface Cifra {
   valor: string;
   // La leyenda completa (desktop) y la corta (mobile, tres columnas angostas).
@@ -89,30 +77,29 @@ export interface Cifra {
 
 export interface Reseña {
   texto: string;
-  autor: string;
+  zona: string;
 }
 
 export const CONFIANZA = {
-  confirmado: false,
   cifras: [
-    { valor: "[25]", leyenda: "años en el mercado mendocino", leyendaCorta: "años en el mercado" },
-    { valor: "[1.200]", leyenda: "operaciones realizadas", leyendaCorta: "operaciones" },
-    { valor: "[4,8] ★", leyenda: "en Google · [180] reseñas", leyendaCorta: "en Google" },
+    { valor: "+30", leyenda: "años en el mercado mendocino", leyendaCorta: "años en el mercado" },
+    { valor: "+100", leyenda: "propiedades vendidas", leyendaCorta: "vendidas" },
+    { valor: "100%", leyenda: "de clientes felices", leyendaCorta: "clientes felices" },
   ] satisfies Cifra[],
   reseñas: [
     {
       texto:
         "Vendimos la casa en dos meses. Nos tasaron con datos reales y nos tuvieron al tanto por WhatsApp de cada visita.",
-      autor: "[Nombre], Godoy Cruz",
+      zona: "Godoy Cruz",
     },
     {
       texto:
         "Buscábamos departamento cerca del Parque y nos mandaron opciones que no estaban publicadas en otro lado.",
-      autor: "[Nombre], Ciudad",
+      zona: "Ciudad",
     },
     {
       texto: "Atención muy clara con los papeles del alquiler. Todo resuelto sin vueltas.",
-      autor: "[Nombre], Luján de Cuyo",
+      zona: "Luján de Cuyo",
     },
   ] satisfies Reseña[],
 } as const;
@@ -152,26 +139,3 @@ export function busquedasDisponibles(
   );
 }
 
-export interface DepartamentoDestacado extends FacetEntry {
-  // El departamento no sabe a qué provincia pertenece; el link la necesita
-  // para que el filtro del listado muestre los departamentos vecinos.
-  province: string;
-}
-
-// Los que más propiedades tienen, y nunca uno con 0: un acceso a una lista
-// vacía es una promesa incumplida. (En el filtro del listado un 0 sí se
-// muestra, deshabilitado, porque ahí informa qué existe; acá es un atajo.)
-export function departamentosDestacados(facets: Facets, cantidad: number): DepartamentoDestacado[] {
-  return facets.provinces
-    .flatMap((provincia) =>
-      provincia.departments.map(({ value, label, count }) => ({
-        value,
-        label,
-        count,
-        province: provincia.value,
-      })),
-    )
-    .filter((departamento) => departamento.count > 0)
-    .sort((a, b) => b.count - a.count)
-    .slice(0, cantidad);
-}
