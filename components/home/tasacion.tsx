@@ -28,7 +28,7 @@ export function Tasacion() {
             </h2>
             <p className="text-body text-ink-soft lg:max-w-prose lg:text-lead">
               Te visitamos, tasamos con valores reales de la zona y la publicamos con fotos
-              profesionales. Sin costo hasta concretar la operación.
+              profesionales. Te acompañamos de principio a fin.
             </p>
             <Link href="/propietarios" className={`${BOTON.oscuro} lg:mt-2 lg:self-start`}>
               Pedir tasación
