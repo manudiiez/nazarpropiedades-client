@@ -52,7 +52,7 @@ export function Hero() {
           Tu próxima propiedad en Mendoza
         </h1>
         <p className="text-body text-ink-soft md:text-lead">
-          Corredores matriculados que conocen cada barrio. Te respondemos por WhatsApp en el día.
+          Inmobiliaria local de Mendoza que conoce cada barrio. Te respondemos por WhatsApp en el día.
         </p>
 
         <form action={aplicarFiltros} className="flex flex-col gap-4 md:gap-5">
