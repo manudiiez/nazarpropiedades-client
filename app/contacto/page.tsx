@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Canales, Consulta, ConsultaNueva, Oficina } from "@/components/contacto/secciones";
+import { Equipo } from "@/components/equipo";
 import { Encabezado } from "@/components/layout/encabezado";
 import { Contenedor } from "@/components/ui/contenedor";
 import { RUTA_CONTACTO } from "@/lib/forms/contacto";
@@ -16,6 +17,7 @@ import { RUTA_CONTACTO } from "@/lib/forms/contacto";
 //
 // Mobile: los canales, la tarjeta del formulario y la oficina, apilados.
 // Desktop: canales a la izquierda (5/11) y formulario a la derecha (6/11).
+// Debajo, el equipo y la oficina.
 
 const TITULO = "Contacto";
 const DESCRIPCION =
@@ -65,6 +67,8 @@ export default function ContactoPage({ searchParams }: PageProps<"/contacto">) {
           </Suspense>
         </div>
       </Contenedor>
+
+      <Equipo />
 
       <Contenedor className="pt-10 lg:pt-28">
         <Suspense fallback={null}>
