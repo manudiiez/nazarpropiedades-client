@@ -1,8 +1,7 @@
 import { fotoDeReferencia } from "./home";
 
 // Contenido editorial de /propietarios: lo que escribe la inmobiliaria, no la
-// API. La reseña es la de la home (`CONFIANZA`), con la misma marca de
-// "ejemplo" hasta que haya reseñas reales.
+// API. La reseña es la de la home (`CONFIANZA`).
 
 // TODO: fotos propias (ver `fotoDeReferencia` en ./home.ts).
 export const FOTO_DEL_HERO = fotoDeReferencia("1600585154340-be6161a56a0c", 1800);

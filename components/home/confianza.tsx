@@ -3,12 +3,11 @@ import { CONFIANZA } from "@/lib/contenido/home";
 
 // Cifras de la inmobiliaria y reseñas de clientes.
 //
-// TODO: datos reales (ver `CONFIANZA` en lib/contenido/home.ts). Mientras
-// `confirmado` sea `false`, cada reseña lleva la etiqueta "de ejemplo", igual
-// que en el diseño: publicar reseñas inventadas como reales es publicidad
-// engañosa, y un número entre corchetes delata que falta el dato.
+// Las reseñas son de clientes por WhatsApp: van con la zona, sin nombre, y sin
+// estrellas ni "Google", porque no son una calificación de Google. Las cifras
+// las dio la inmobiliaria (ver `CONFIANZA` en lib/contenido/home.ts).
 export function Confianza() {
-  const { confirmado, cifras, reseñas } = CONFIANZA;
+  const { cifras, reseñas } = CONFIANZA;
 
   return (
     <section aria-labelledby="confianza" className="pt-14 lg:pt-28">
@@ -35,21 +34,11 @@ export function Confianza() {
 
         <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0">
           {reseñas.map((reseña) => (
-            <li key={reseña.autor} className="w-72.5 flex-none snap-start md:w-auto">
+            <li key={reseña.zona} className="w-72.5 flex-none snap-start md:w-auto">
               <figure className="flex h-full flex-col gap-3 bg-surface p-5 lg:gap-3.5 lg:p-7">
-                <div className="flex items-center justify-between">
-                  <span className="text-ui tracking-rating lg:text-body" role="img" aria-label="5 de 5 estrellas">
-                    ★★★★★
-                  </span>
-                  {confirmado ? null : (
-                    <span className="border border-dashed border-line-strong px-1.5 py-1 font-mono text-micro whitespace-nowrap text-muted">
-                      <span className="hidden lg:inline">reseña de </span>ejemplo
-                    </span>
-                  )}
-                </div>
                 <blockquote className="text-body lg:text-body-lg">“{reseña.texto}”</blockquote>
                 <figcaption className="mt-auto text-small text-muted lg:text-ui">
-                  {reseña.autor} · Google
+                  {reseña.zona}
                 </figcaption>
               </figure>
             </li>

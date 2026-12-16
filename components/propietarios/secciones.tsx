@@ -84,8 +84,7 @@ export function Pasos() {
   );
 }
 
-// Una reseña, la misma que encabeza las de la home. Mientras no esté
-// confirmada lleva la marca "de ejemplo" (ver `CONFIANZA`).
+// Una reseña, la misma que encabeza las de la home (ver `CONFIANZA`).
 export function Testimonio() {
   const reseña = CONFIANZA.reseñas[0];
 
@@ -97,12 +96,7 @@ export function Testimonio() {
             “{reseña.texto}”
           </blockquote>
           <figcaption className="flex flex-wrap items-center gap-3 text-small text-ink-soft lg:text-body">
-            {reseña.autor}
-            {CONFIANZA.confirmado ? null : (
-              <span className="border border-dashed border-line-strong px-1.5 py-1 font-mono text-micro text-muted">
-                reseña de ejemplo
-              </span>
-            )}
+            {reseña.zona}
           </figcaption>
         </figure>
       </Contenedor>

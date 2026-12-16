@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useId, useRef } from "react";
 import { Campo, LARGOS, MensajeDeError } from "@/components/formulario-de-consulta";
 import { BOTON, CAMPO } from "@/components/ui/estilos";
+import { Selector } from "@/components/ui/selector";
 import { enviarPedidoDePropietario } from "@/lib/actions/consultas";
 import { CAMPOS, ESTADO_INICIAL } from "@/lib/forms/consulta";
 import { CAMPOS_DEL_PEDIDO, OPERACIONES_DEL_PEDIDO } from "@/lib/forms/propietarios";
@@ -107,7 +108,7 @@ export function FormularioDePropietario({ tipos }: { tipos: readonly string[] })
               frenar el pedido. Las opciones son el catálogo entero, no las
               publicadas: el propietario puede tener un tipo que hoy no está
               en el sitio. */}
-          <select
+          <Selector
             id={idDe(CAMPOS_DEL_PEDIDO.tipo)}
             name={CAMPOS_DEL_PEDIDO.tipo}
             defaultValue={valorDe(CAMPOS_DEL_PEDIDO.tipo)}
@@ -119,7 +120,7 @@ export function FormularioDePropietario({ tipos }: { tipos: readonly string[] })
                 {tipo}
               </option>
             ))}
-          </select>
+          </Selector>
         </div>
         {campo(CAMPOS.nombre, {
           etiqueta: "Tu nombre",
