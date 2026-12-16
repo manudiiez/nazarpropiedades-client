@@ -38,7 +38,7 @@ const ficha = (parcial: Partial<Listing> = {}): Listing =>
     videoUrl: null,
     tour360Url: null,
     status: "active",
-    map: { showMap: false, latitude: null, longitude: null, mode: null, range: null },
+    map: { showMap: false, latitude: null, longitude: null },
     location: {
       province: "mendoza",
       provinceLabel: "Mendoza",
@@ -156,21 +156,16 @@ describe("datos estructurados", () => {
     );
   });
 
-  it("publica las coordenadas SOLO si el mapa se muestra y el modo es exacto", () => {
+  it("publica las coordenadas SOLO si el mapa se muestra", () => {
     const coordenadas = { latitude: -32.98, longitude: -68.87 };
-    const exacta = ficha({ map: { showMap: true, mode: "exact", range: null, ...coordenadas } });
+    const exacta = ficha({ map: { showMap: true, ...coordenadas } });
     expect(jsonLdDePropiedad(exacta, null).geo).toEqual({
       "@type": "GeoCoordinates",
       ...coordenadas,
     });
 
-    // Por área: la UI esconde el punto, así que publicarlo acá sería filtrarlo
-    // por JSON.
-    const porArea = ficha({ map: { showMap: true, mode: "radius", range: 500, ...coordenadas } });
-    expect(jsonLdDePropiedad(porArea, null).geo).toBeUndefined();
-
     // `showMap` manda sobre las coordenadas.
-    const oculta = ficha({ map: { showMap: false, mode: "exact", range: null, ...coordenadas } });
+    const oculta = ficha({ map: { showMap: false, ...coordenadas } });
     expect(jsonLdDePropiedad(oculta, null).geo).toBeUndefined();
   });
 

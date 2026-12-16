@@ -133,8 +133,6 @@ export function createMockListingsRepository(): ListingsRepository {
           id: listing.id,
           latitude: punto!.latitude,
           longitude: punto!.longitude,
-          precision: punto!.precision,
-          map_range: punto!.range,
           price: listing.price,
           currency: listing.currency,
           property_type: listing.property_type,

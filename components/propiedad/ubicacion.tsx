@@ -8,21 +8,20 @@ import { Bloque } from "./seccion";
 //
 //  1. `showMap` MANDA sobre las coordenadas: con `false` no hay mapa aunque
 //     haya lat/lng.
-//  2. Con `mode` distinto de `exact` el propietario pidió mostrar el área: ni
-//     la coordenada real ni la dirección completa salen en el HTML. El punto
-//     del mapa es el desplazado que calcula la API (`getUbicacionPublicada`).
+//  2. Con mapa, la ubicación es siempre la exacta (issue #72): pin y
+//     dirección completa.
 //  3. Sin punto publicable, queda la zona en texto.
 //
-// Va en su propio `<Suspense>`: el punto aproximado es un pedido más, y la
+// Va en su propio `<Suspense>`: el mapa no es lo primero que se lee, y la
 // ficha no lo espera.
 export async function Ubicacion({ listing }: { listing: Listing }) {
   const punto = await getUbicacionPublicada(listing);
   const zona = textoDeUbicacion(listing.location);
-  const exacta = punto?.precision === "exact";
 
-  const leyenda = exacta
-    ? listing.location.fullAddress
-    : `${zona === "" ? "" : `${zona} · `}${punto === null ? "" : "Ubicación aproximada. "}Te pasamos la dirección exacta al coordinar la visita.`;
+  const leyenda =
+    punto !== null
+      ? listing.location.fullAddress
+      : `${zona === "" ? "" : `${zona} · `}Te pasamos la dirección exacta al coordinar la visita.`;
 
   return (
     <Bloque titulo="Ubicación">

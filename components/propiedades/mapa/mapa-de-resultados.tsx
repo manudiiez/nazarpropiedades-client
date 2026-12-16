@@ -17,7 +17,7 @@ import {
   tituloDePropiedad,
   urlDePropiedad,
 } from "@/lib/format";
-import { ESTILO_DEL_MAPA, circulo, token } from "./comun";
+import { ESTILO_DEL_MAPA } from "./comun";
 import { useSeleccion } from "./seleccion";
 
 // El mapa del catálogo: un pin con el precio por cada propiedad de la
@@ -28,10 +28,8 @@ import { useSeleccion } from "./seleccion";
 // los mapas los sirve OpenFreeMap. La atribución a OpenStreetMap es
 // obligatoria y la dibuja MapLibre.
 //
-// PRIVACIDAD: la decide la API. Con `precision: "approx"` la coordenada ya
-// viene desplazada dentro de `range` metros y la real no sale nunca; acá se
-// dibuja tal cual, con el pin punteado y el área sombreada. Nada de este
-// componente intenta "corregir" un punto aproximado.
+// Cada punto es la ubicación exacta de la propiedad (issue #72): todos los
+// pines son iguales.
 
 // Ciudad de Mendoza: donde abre el mapa si no hay ningún punto.
 const CENTRO_POR_DEFECTO: [number, number] = [-68.8458, -32.8895];
@@ -121,43 +119,15 @@ export function MapaDeResultados({
         m.fitBounds(encuadreInicial(puntos), { padding: 48, maxZoom: 15, duration: 0 });
       }
 
-      // Las áreas de los puntos aproximados, sombreadas debajo de los pines.
-      m.on("load", () => {
-        m.addSource("areas", {
-          type: "geojson",
-          data: {
-            type: "FeatureCollection",
-            features: puntos
-              .filter((p) => p.precision === "approx" && p.range !== null)
-              .map((p) => ({
-                type: "Feature" as const,
-                properties: { id: p.id },
-                geometry: { type: "Polygon" as const, coordinates: [circulo(p.longitude, p.latitude, p.range!)] },
-              })),
-          },
-        });
-        m.addLayer({ id: "areas-relleno", type: "fill", source: "areas", paint: { "fill-color": token("--color-ink"), "fill-opacity": 0.06 } });
-        m.addLayer({
-          id: "areas-borde",
-          type: "line",
-          source: "areas",
-          paint: { "line-color": token("--color-ink"), "line-opacity": 0.35, "line-width": 1, "line-dasharray": [2, 2] },
-        });
-      });
-
       // Un pin por punto: un botón con el precio. Se pinta con clases y el
       // estado va en `data-estado`, así los cambios no recrean el marcador.
       const crearMarcador = (punto: MapPoint): Marker => {
         const boton = document.createElement("button");
         boton.type = "button";
         boton.textContent = formatearPrecioCorto(punto.price);
-        boton.setAttribute(
-          "aria-label",
-          `${formatearPrecioCorto(punto.price)}${punto.precision === "approx" ? ", ubicación aproximada" : ""}`,
-        );
         boton.className =
           "h-7.5 cursor-pointer border bg-surface px-2.5 text-caption font-medium whitespace-nowrap text-ink tabular-nums shadow-popover " +
-          (punto.precision === "approx" ? "border-dashed border-ink " : "border-line ") +
+          "border-line " +
           "data-[estado=resaltado]:border-ink data-[estado=resaltado]:bg-ink data-[estado=resaltado]:text-white " +
           "data-[estado=elegido]:border-accent data-[estado=elegido]:bg-accent data-[estado=elegido]:text-white";
         boton.addEventListener("click", (evento) => {

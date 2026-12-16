@@ -47,16 +47,14 @@ export function fotosParaCompartir(listing: Listing): string[] {
 // esto no "activa" una tarjeta: sirve para que entienda la entidad (qué es,
 // dónde, cuánto) en vez de deducirlo del texto.
 //
-// Ojo con las coordenadas: se incluyen SOLO si `showMap` es true y el modo es
-// exacto, igual que el mapa de la página. Publicar el punto acá cuando la
-// propiedad se muestra por área sería filtrar por JSON lo que la UI esconde.
+// Ojo con las coordenadas: se incluyen SOLO si `showMap` es true, igual que el
+// mapa de la página. Publicar el punto acá cuando la propiedad no muestra mapa
+// sería filtrar por JSON lo que la UI esconde.
 export interface JsonLd {
   "@context": "https://schema.org";
   "@type": "RealEstateListing";
   [clave: string]: unknown;
 }
-
-const MODO_EXACTO = "exact";
 
 export function jsonLdDePropiedad(listing: Listing, url: string | null): JsonLd {
   const { location, map } = listing;
@@ -97,7 +95,7 @@ export function jsonLdDePropiedad(listing: Listing, url: string | null): JsonLd 
   const fotos = fotosParaCompartir(listing);
   if (fotos.length > 0) jsonLd.image = fotos;
 
-  if (map.showMap && map.mode === MODO_EXACTO && map.latitude !== null && map.longitude !== null) {
+  if (map.showMap && map.latitude !== null && map.longitude !== null) {
     jsonLd.geo = {
       "@type": "GeoCoordinates",
       latitude: map.latitude,
