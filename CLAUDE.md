@@ -172,7 +172,7 @@ Para quien quiere vender, alquilar o tasar. Diseño "Propietarios 6b Revision" (
 - Vender/Alquilar/Tasar son **checkboxes** (se puede elegir más de una) y no elegir ninguna no frena el envío: un contacto con su WhatsApp es un contacto. El tipo es opcional y sus opciones son el **catálogo** (el propietario puede tener un tipo que hoy no está publicado), con la etiqueta como valor porque solo termina en el texto.
 - Como en la ficha, pide **nombre y apellido** (el diseño muestra solo "Tu nombre") y el email dice "(opcional)".
 - La confirmación es el mismo POST → 303 → GET a `/propietarios?consulta=enviada`, con destino **fijo** (no viene del formulario). La cáscara trae el formulario sin tipos; la confirmación y las opciones llegan en el `<Suspense>` del hero.
-- La reseña es la primera de `CONFIANZA` (home), con la marca "de ejemplo" mientras no esté confirmada.
+- La reseña es la primera de `CONFIANZA` (home). Las reseñas son reales, de clientes por WhatsApp: van **sin el nombre del cliente** (pedido de la inmobiliaria), solo con la zona, y sin estrellas ni "Google", porque no son una calificación de Google.
 
 ### Contacto `/contacto`
 

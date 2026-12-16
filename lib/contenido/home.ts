@@ -66,9 +66,8 @@ export const BUSQUEDAS_FRECUENTES: readonly BusquedaFrecuente[] = [
   },
 ];
 
-// TODO: cifras y reseñas reales. Hasta que la inmobiliaria las confirme,
-// `confirmado: false` hace que la home las marque como "de ejemplo", igual que
-// el diseño: una reseña inventada publicada como real es publicidad engañosa.
+// Las cifras las dio la inmobiliaria. Las reseñas son reales, de clientes por WhatsApp. Van sin el nombre del
+// cliente (a pedido de la inmobiliaria), solo con la zona.
 export interface Cifra {
   valor: string;
   // La leyenda completa (desktop) y la corta (mobile, tres columnas angostas).
@@ -78,30 +77,29 @@ export interface Cifra {
 
 export interface Reseña {
   texto: string;
-  autor: string;
+  zona: string;
 }
 
 export const CONFIANZA = {
-  confirmado: false,
   cifras: [
-    { valor: "[25]", leyenda: "años en el mercado mendocino", leyendaCorta: "años en el mercado" },
-    { valor: "[1.200]", leyenda: "operaciones realizadas", leyendaCorta: "operaciones" },
-    { valor: "[4,8] ★", leyenda: "en Google · [180] reseñas", leyendaCorta: "en Google" },
+    { valor: "+30", leyenda: "años en el mercado mendocino", leyendaCorta: "años en el mercado" },
+    { valor: "+100", leyenda: "propiedades vendidas", leyendaCorta: "vendidas" },
+    { valor: "100%", leyenda: "de clientes felices", leyendaCorta: "clientes felices" },
   ] satisfies Cifra[],
   reseñas: [
     {
       texto:
         "Vendimos la casa en dos meses. Nos tasaron con datos reales y nos tuvieron al tanto por WhatsApp de cada visita.",
-      autor: "[Nombre], Godoy Cruz",
+      zona: "Godoy Cruz",
     },
     {
       texto:
         "Buscábamos departamento cerca del Parque y nos mandaron opciones que no estaban publicadas en otro lado.",
-      autor: "[Nombre], Ciudad",
+      zona: "Ciudad",
     },
     {
       texto: "Atención muy clara con los papeles del alquiler. Todo resuelto sin vueltas.",
-      autor: "[Nombre], Luján de Cuyo",
+      zona: "Luján de Cuyo",
     },
   ] satisfies Reseña[],
 } as const;
