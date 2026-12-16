@@ -1,5 +1,6 @@
 import type {
   Catalog,
+  DepartmentHighlight,
   Facets,
   Inquiry,
   Listing,
@@ -109,6 +110,12 @@ export async function getCatalog(): Promise<DataResult<Catalog>> {
 
 export async function getFacets(): Promise<DataResult<Facets>> {
   return attempt("getFacets", () => catalogsRepository().getFacets());
+}
+
+// La vitrina de "Explorar por zona". DataResult y no `attemptOr`: sin datos la
+// sección no se dibuja, y eso lo decide el componente.
+export async function getDepartmentHighlights(limit: number): Promise<DataResult<DepartmentHighlight[]>> {
+  return attempt("getDepartmentHighlights", () => catalogsRepository().getDepartmentHighlights(limit));
 }
 
 // El formulario necesita saber por qué falló para marcar el campo, así que

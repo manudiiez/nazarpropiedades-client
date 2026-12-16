@@ -66,17 +66,6 @@ export const BUSQUEDAS_FRECUENTES: readonly BusquedaFrecuente[] = [
   },
 ];
 
-// TODO: fotos propias de cada departamento. Las claves son los slugs de la API;
-// un departamento sin foto se dibuja con el fondo `stone`.
-export const FOTOS_DE_DEPARTAMENTOS: Readonly<Record<string, string>> = {
-  capital: fotoDeReferencia("1522708323590-d24dbb6b0267"),
-  godoy_cruz: fotoDeReferencia("1568605114967-8130f3a36994"),
-  lujan_de_cuyo: fotoDeReferencia("1506377247377-2a5b3b417ebb"),
-  guaymallen: fotoDeReferencia("1564013799919-ab600027ffc6"),
-  maipu: fotoDeReferencia("1560493676-04071c5f467b"),
-  las_heras: fotoDeReferencia("1464822759023-fed622ff2c3b"),
-};
-
 // TODO: cifras y reseñas reales. Hasta que la inmobiliaria las confirme,
 // `confirmado: false` hace que la home las marque como "de ejemplo", igual que
 // el diseño: una reseña inventada publicada como real es publicidad engañosa.
@@ -152,26 +141,3 @@ export function busquedasDisponibles(
   );
 }
 
-export interface DepartamentoDestacado extends FacetEntry {
-  // El departamento no sabe a qué provincia pertenece; el link la necesita
-  // para que el filtro del listado muestre los departamentos vecinos.
-  province: string;
-}
-
-// Los que más propiedades tienen, y nunca uno con 0: un acceso a una lista
-// vacía es una promesa incumplida. (En el filtro del listado un 0 sí se
-// muestra, deshabilitado, porque ahí informa qué existe; acá es un atajo.)
-export function departamentosDestacados(facets: Facets, cantidad: number): DepartamentoDestacado[] {
-  return facets.provinces
-    .flatMap((provincia) =>
-      provincia.departments.map(({ value, label, count }) => ({
-        value,
-        label,
-        count,
-        province: provincia.value,
-      })),
-    )
-    .filter((departamento) => departamento.count > 0)
-    .sort((a, b) => b.count - a.count)
-    .slice(0, cantidad);
-}

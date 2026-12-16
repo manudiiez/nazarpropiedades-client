@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   BUSQUEDAS_FRECUENTES,
   busquedasDisponibles,
-  departamentosDestacados,
   type BusquedaFrecuente,
 } from "@/lib/contenido/home";
 import type { Facets } from "@/lib/domain";
@@ -69,18 +68,5 @@ describe("búsquedas frecuentes", () => {
 
   it("un slug que facets no conoce se esconde", () => {
     expect(busquedasDisponibles([busqueda({ department: ["no_existe"] })], facets)).toEqual([]);
-  });
-});
-
-describe("departamentos destacados", () => {
-  it("los que más tienen primero, sin ceros y con su provincia", () => {
-    expect(departamentosDestacados(facets, 6)).toEqual([
-      { value: "lujan_de_cuyo", label: "Luján de Cuyo", count: 7, province: "mendoza" },
-      { value: "capital", label: "Capital", count: 2, province: "mendoza" },
-    ]);
-  });
-
-  it("respeta la cantidad pedida", () => {
-    expect(departamentosDestacados(facets, 1)).toHaveLength(1);
   });
 });

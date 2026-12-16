@@ -9,6 +9,7 @@ import {
   type AttributeItem,
   type Catalog,
   type CatalogEntry,
+  type DepartmentHighlight,
   type Facets,
   type FacetEntry,
   type FeatureEntry,
@@ -441,6 +442,35 @@ export function mapFacets(raw: unknown, path = "facets"): Facets {
     priceRange: mapPriceRange(item.price_range, `${path}.price_range`),
     total: asNumber(item.total, `${path}.total`),
   };
+}
+
+// ------------------------------------------------- departamentos destacados
+
+// Una portada que no se puede leer se descarta (la tarjeta va sin foto) en vez
+// de tirar abajo la sección entera: es una foto de vitrina.
+function mapHighlightCover(raw: unknown, path: string): DepartmentHighlight["cover"] {
+  if (raw === null || raw === undefined) return null;
+  try {
+    const cover = asObject(raw, path);
+    return {
+      url: asString(cover.url, `${path}.url`),
+      thumbnailUrl: asOptionalString(cover.thumbnail_url, `${path}.thumbnail_url`),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function mapDepartmentHighlights(raw: unknown, path = "departments_highlights"): DepartmentHighlight[] {
+  return asArrayOrEmpty(raw, path).map((entry, i) => {
+    const itemPath = `${path}[${i}]`;
+    const item = asObject(entry, itemPath);
+    return {
+      ...mapFacetEntry(entry, itemPath),
+      province: asString(item.province, `${itemPath}.province`),
+      cover: mapHighlightCover(item.cover, `${itemPath}.cover`),
+    };
+  });
 }
 
 // -------------------------------------------------------------- consultas

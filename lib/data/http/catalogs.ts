@@ -1,8 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
-import type { Catalog, CatalogSection, Facets } from "@/lib/domain";
+import type { Catalog, CatalogSection, DepartmentHighlight, Facets } from "@/lib/domain";
 import type { CatalogsRepository } from "../catalogs-repository";
 import { HttpClient } from "./client";
-import { mapCatalog, mapFacets } from "./mappers";
+import { mapCatalog, mapDepartmentHighlights, mapFacets } from "./mappers";
 
 async function fetchRawCatalog(baseUrl: string, sections: string[]): Promise<unknown> {
   "use cache";
@@ -26,6 +26,16 @@ async function fetchRawFacets(baseUrl: string): Promise<unknown> {
   return new HttpClient({ baseUrl }).get<unknown>("/public/facets", {});
 }
 
+async function fetchRawDepartmentHighlights(baseUrl: string, limit: number): Promise<unknown> {
+  "use cache";
+  // Horas, no minutos: es la vitrina de la home y la API ya lo guarda 6 h sin
+  // invalidarlo al publicar. Que una foto o un conteo queden atrasados no
+  // importa; pedirlo cada minuto sí cuenta contra el límite de 60/min.
+  cacheLife("hours");
+  cacheTag("department-highlights");
+  return new HttpClient({ baseUrl }).get<unknown>("/public/departments/highlights", { query: { limit } });
+}
+
 export function createHttpCatalogsRepository(baseUrl: string): CatalogsRepository {
   return {
     async getCatalog(sections?: CatalogSection[]): Promise<Catalog> {
@@ -37,6 +47,10 @@ export function createHttpCatalogsRepository(baseUrl: string): CatalogsRepositor
 
     async getFacets(): Promise<Facets> {
       return mapFacets(await fetchRawFacets(baseUrl));
+    },
+
+    async getDepartmentHighlights(limit: number): Promise<DepartmentHighlight[]> {
+      return mapDepartmentHighlights(await fetchRawDepartmentHighlights(baseUrl, limit));
     },
   };
 }

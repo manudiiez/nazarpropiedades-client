@@ -6,7 +6,7 @@ import {
 import { createHttpCatalogsRepository } from "@/lib/data/http/catalogs";
 import { createHttpListingsRepository } from "@/lib/data/http/listings";
 import type { CatalogsRepository, ListingsRepository } from "@/lib/data";
-import { DEFAULT_PAGE_SIZE, type Catalog, type Facets, type Listing, type ListingSummary, type Page } from "@/lib/domain";
+import { DEFAULT_PAGE_SIZE, type Catalog, type DepartmentHighlight, type Facets, type Listing, type ListingSummary, type Page } from "@/lib/domain";
 
 // Suite de contrato: la misma batería contra las dos implementaciones.
 //
@@ -68,6 +68,8 @@ interface Datos {
   catalog: Catalog;
   catalogParcial: Catalog;
   facets: Facets;
+  highlights: DepartmentHighlight[];
+  highlightsDeUno: DepartmentHighlight[];
 }
 
 // Un id que no puede existir en ninguna de las dos fuentes.
@@ -103,6 +105,8 @@ async function recolectar(
     catalog: await catalogs.getCatalog(),
     catalogParcial: await catalogs.getCatalog(["currencies"]),
     facets: await catalogs.getFacets(),
+    highlights: await catalogs.getDepartmentHighlights(20),
+    highlightsDeUno: await catalogs.getDepartmentHighlights(1),
   };
 }
 
@@ -316,6 +320,33 @@ for (const impl of IMPLEMENTACIONES) {
       it("el priceRange tiene min <= max en cada moneda", () => {
         for (const bounds of Object.values(d.facets.priceRange)) {
           expect(bounds.min).toBeLessThanOrEqual(bounds.max);
+        }
+      });
+    });
+
+    describe("departamentos destacados", () => {
+      it("solo departamentos con publicaciones, de más a menos", () => {
+        expect(d.highlights.length).toBeGreaterThan(0);
+        expect(d.highlights.every((h) => h.count > 0)).toBe(true);
+        const conteos = d.highlights.map((h) => h.count);
+        expect(conteos).toEqual([...conteos].sort((a, b) => b - a));
+      });
+
+      it("respeta el límite y nunca pasa de 20", () => {
+        expect(d.highlightsDeUno).toHaveLength(1);
+        expect(d.highlights.length).toBeLessThanOrEqual(20);
+      });
+
+      it("trae etiqueta legible y la provincia, nunca el slug crudo como etiqueta", () => {
+        for (const h of d.highlights) {
+          expect(h.label).not.toBe(h.value);
+          expect(h.province.length).toBeGreaterThan(0);
+        }
+      });
+
+      it("la portada, si viene, es una URL https", () => {
+        for (const h of d.highlights) {
+          if (h.cover !== null) expect(h.cover.url).toMatch(/^https:\/\//);
         }
       });
     });
