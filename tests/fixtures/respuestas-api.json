@@ -57,8 +57,6 @@
       "latitude": -32.9558745,
       "longitude": -68.8590911,
       "show_map": true,
-      "map_mode": "radius",
-      "map_range": 500,
       "has_expenses": true,
       "expenses": "50000.00",
       "expenses_currency": "ARS",

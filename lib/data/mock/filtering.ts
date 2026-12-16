@@ -108,41 +108,19 @@ function matchesAddress(listing: RawListing, query: string): boolean {
     .some((value) => normalizar(value).includes(needle));
 }
 
-// La coordenada que la API publica, con la misma regla de privacidad:
-// - sin `show_map` o sin coordenada: no hay punto;
-// - `exact`: la real;
-// - `radius`: desplazada de forma determinística dentro del radio (nunca a
-//   menos de 0,35 del radio del centro). La API usa SHA-256 del id; acá
-//   alcanza con algo determinístico, porque lo que importa es que el mock
-//   nunca exponga la real en modo área.
+// La coordenada que la API publica: sin `show_map` o sin coordenada no hay
+// punto; si no, la real (la ubicación es siempre la exacta, issue #72).
 export interface PuntoPublicado {
   latitude: number;
   longitude: number;
-  precision: "exact" | "approx";
-  range: number | null;
 }
-
-const RADIO_POR_DEFECTO = 500;
-const METROS_POR_GRADO = 111_320;
 
 export function puntoPublicado(listing: RawListing): PuntoPublicado | null {
   if (listing.show_map !== true) return null;
   const lat = num(listing.latitude);
   const lng = num(listing.longitude);
   if (lat === null || lng === null) return null;
-  if (listing.map_mode === "exact") return { latitude: lat, longitude: lng, precision: "exact", range: null };
-
-  const rango = num(listing.map_range);
-  const radio = rango === null || rango <= 0 ? RADIO_POR_DEFECTO : rango;
-  const id = num(listing.id) ?? 0;
-  const angulo = (id * 137.508 * Math.PI) / 180;
-  const distancia = radio * (0.35 + ((id * 7) % 10) / 20);
-  return {
-    latitude: lat + (distancia * Math.sin(angulo)) / METROS_POR_GRADO,
-    longitude: lng + (distancia * Math.cos(angulo)) / (METROS_POR_GRADO * Math.cos((lat * Math.PI) / 180)),
-    precision: "approx",
-    range: radio,
-  };
+  return { latitude: lat, longitude: lng };
 }
 
 // Las características son atributos booleanos ("True" como en Python).

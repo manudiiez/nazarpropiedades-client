@@ -49,13 +49,13 @@ export interface Location {
   fullAddress: string;
 }
 
+// La ubicación es siempre la exacta: la API sacó la "aproximada con rango"
+// (api#80, issue #72). Con `showMap` y coordenadas se dibuja el pin.
 export interface MapSettings {
   // Manda sobre lat/lng: puede haber coordenadas y no corresponder el mapa.
   showMap: boolean;
   latitude: number | null;
   longitude: number | null;
-  mode: string | null;
-  range: number | null;
 }
 
 // Lo común al resumen y a la ficha.
@@ -88,16 +88,12 @@ export interface ListingSummary extends ListingBase {
   photoCount: number | null;
 }
 
-// Un punto del mapa del catálogo (`GET /public/listings/map`). La API decide
-// la privacidad: con `approx` la coordenada ya viene desplazada dentro de
-// `range` metros y la real no sale nunca. Una propiedad sin mapa no viene.
+// Un punto del mapa del catálogo (`GET /public/listings/map`), siempre en la
+// ubicación exacta. Una propiedad sin mapa no viene.
 export interface MapPoint {
   id: number;
   latitude: number;
   longitude: number;
-  precision: "exact" | "approx";
-  // Radio en metros del área, solo con `approx`.
-  range: number | null;
   price: Money;
   propertyType: string;
   condition: Condition;
