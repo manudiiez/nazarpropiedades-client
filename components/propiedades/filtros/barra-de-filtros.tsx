@@ -190,22 +190,42 @@ function Desplegable({
   etiqueta,
   valor,
   ancho,
+  activo,
+  derecha = false,
   children,
 }: {
   etiqueta: string;
   valor: string;
+  // Hay algo elegido: debajo de `xl` el botón muestra solo la etiqueta, y esto
+  // es lo que avisa que filtra (el valor está en las etiquetas de abajo).
+  activo: boolean;
   // El ancho del panel, que depende de lo que tiene adentro.
   ancho: string;
+  // Abre hacia la izquierda, alineado al borde derecho del botón: el último
+  // desplegable de la barra, si no, se sale de la pantalla al abrirse.
+  derecha?: boolean;
   children: React.ReactNode;
 }) {
+  // Lo elegido ("Godoy Cruz", "USD 100.000 a USD 300.000") alargaba el botón
+  // y, sin poder achicarse, empujaba "Más filtros" fuera de la pantalla y
+  // abría un scroll horizontal. Ahora el valor se ve solo desde `xl` (y se
+  // recorta si igual no entra); más angosto, la etiqueta sola y un punto si
+  // filtra. El valor completo va en el `title`.
   return (
-    <details data-desplegable className="group relative">
+    <details data-desplegable className="group relative min-w-0">
       {/* El marcador de Safari no tiene utilidad de Tailwind (ver Encabezado). */}
-      <summary className="flex h-11 cursor-pointer list-none items-center gap-2 border border-line bg-surface px-3.5 text-small group-open:border-ink [&::-webkit-details-marker]:hidden">
-        {etiqueta}: <span className="font-medium">{valor}</span>
-        <IconoChevron className="size-3.5 text-muted transition-transform group-open:rotate-180" />
+      <summary
+        title={`${etiqueta}: ${valor}`}
+        className={`flex h-11 cursor-pointer list-none items-center gap-2 border bg-surface px-3.5 text-small group-open:border-ink [&::-webkit-details-marker]:hidden ${activo ? "border-ink" : "border-line"}`}
+      >
+        <span className={`xl:hidden ${activo ? "font-medium" : ""}`}>{etiqueta}</span>
+        {activo ? <span aria-hidden className="size-1.5 flex-none rounded-full bg-accent xl:hidden" /> : null}
+        <span className="hidden min-w-0 truncate xl:inline">
+          {etiqueta}: <span className="font-medium">{valor}</span>
+        </span>
+        <IconoChevron className="size-3.5 flex-none text-muted transition-transform group-open:rotate-180" />
       </summary>
-      <div className={`absolute top-full left-0 z-30 mt-2 flex flex-col gap-3 border border-line bg-surface p-3 shadow-popover ${ancho}`}>
+      <div className={`absolute top-full ${derecha ? "right-0" : "left-0"} z-30 mt-2 flex flex-col gap-3 border border-line bg-surface p-3 shadow-popover ${ancho}`}>
         {children}
         <button type="submit" className={BOTON.principalCompacto}>
           Aplicar
@@ -226,30 +246,42 @@ function FormularioDesktop({ datos }: { datos: DatosDelFiltro }) {
       <MejorasDelFiltro />
       <CamposOcultos campos={ocultos(datos)} />
       <div className="flex h-16 items-center gap-2.5 px-8 whitespace-nowrap">
-        <div className="w-80 min-w-55 flex-initial">
+        {/* El buscador cede ancho antes que los desplegables (`shrink-4`). */}
+        <div className="w-80 min-w-40 shrink-4">
           <Buscador datos={datos} id="desktop" />
         </div>
         <Operacion datos={datos} tono="claro" />
-        <Desplegable etiqueta="Tipo" valor={resumenDeSeleccion(tipos, filtros.propertyType ?? [], "Todos", "tipos")} ancho="w-64">
+        <Desplegable etiqueta="Tipo" valor={resumenDeSeleccion(tipos, filtros.propertyType ?? [], "Todos", "tipos")}
+          activo={(filtros.propertyType?.length ?? 0) > 0}
+          ancho="w-64"
+        >
           <SeccionTipo datos={datos} como="casillas" />
         </Desplegable>
         <Desplegable
           etiqueta="Departamento"
           valor={resumenDeSeleccion(departamentos, filtros.department ?? [], "Todos", "departamentos")}
+          activo={(filtros.department?.length ?? 0) > 0}
           ancho="w-72 max-h-120 overflow-y-auto"
         >
           <SeccionDepartamento datos={datos} como="casillas" />
         </Desplegable>
-        <Desplegable etiqueta="Precio" valor={resumenDePrecio(filtros)} ancho="w-80">
+        <Desplegable etiqueta="Precio" valor={resumenDePrecio(filtros)}
+          activo={filtros.priceMin !== undefined || filtros.priceMax !== undefined || filtros.currency !== undefined}
+          ancho="w-80"
+        >
           <SeccionPrecio datos={datos} titulo={false} />
         </Desplegable>
-        <Desplegable etiqueta="Dormitorios" valor={resumenDeDormitorios(filtros)} ancho="w-80">
+        <Desplegable etiqueta="Dormitorios" valor={resumenDeDormitorios(filtros)}
+          activo={(filtros.bedrooms?.length ?? 0) > 0}
+          ancho="w-80"
+          derecha
+        >
           <SeccionDormitorios datos={datos} titulo={false} />
         </Desplegable>
         <button
           type="button"
           popoverTarget={PANEL_DESKTOP}
-          className="flex h-11 items-center gap-2 border border-ink bg-surface px-3.5 text-small font-medium hover:bg-canvas"
+          className="flex h-11 flex-none items-center gap-2 border border-ink bg-surface px-3.5 text-small font-medium hover:bg-canvas"
         >
           <IconoAjustes className="size-4" />
           Más filtros
