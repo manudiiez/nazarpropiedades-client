@@ -1,0 +1,141 @@
+import type { FacetEntry, Facets, ListingFilters } from "@/lib/domain";
+
+// Contenido editorial de la home: lo que no sale de la API.
+//
+// Las propiedades, los conteos y las zonas SÍ salen de la API (facets y el
+// listado). Esto es lo que escribe la inmobiliaria: fotos de portada, las
+// búsquedas que conviene sugerir, sus cifras y sus reseñas.
+
+// TODO: fotos propias. Son las fotos de referencia del diseño (Unsplash); van
+// sin optimizar (`unoptimized`) para no abrir `images.remotePatterns` a otro
+// host por algo provisorio. Cuando haya fotos propias, a `public/` y se saca
+// el `unoptimized`.
+export function fotoDeReferencia(id: string, ancho = 900): string {
+  return `https://images.unsplash.com/photo-${id}?w=${ancho}&q=70&auto=format&fit=crop`;
+}
+
+export interface FotoDelHero {
+  src: string;
+  // La leyenda dice qué se ve. Es también el `alt`.
+  leyenda: string;
+}
+
+export const FOTOS_DEL_HERO: readonly FotoDelHero[] = [
+  { src: fotoDeReferencia("1600210492486-724fe5c67fb0", 1800), leyenda: "Living con ventanal · Chacras de Coria" },
+  { src: fotoDeReferencia("1600607687939-ce8a6c25118c", 1800), leyenda: "Casa 3 dormitorios · Benegas" },
+  { src: fotoDeReferencia("1600566753190-17f0baa2a6c3", 1800), leyenda: "Cocina integrada · Palmares" },
+  { src: fotoDeReferencia("1493809842364-78817add7ffb", 1800), leyenda: "Departamento · Quinta Sección" },
+];
+
+// Las búsquedas sugeridas. La etiqueta es texto editorial; los filtros usan
+// los MISMOS slugs que la API (tipo, departamento, zona, amenity), y la home
+// solo muestra las que facets confirma que tienen publicaciones: un atajo a
+// una lista vacía es una promesa incumplida.
+export interface BusquedaFrecuente {
+  etiqueta: string;
+  filtros: ListingFilters;
+}
+
+const MENDOZA = "mendoza";
+
+export const BUSQUEDAS_FRECUENTES: readonly BusquedaFrecuente[] = [
+  {
+    etiqueta: "Departamentos en Ciudad",
+    filtros: { propertyType: ["apartment"], province: MENDOZA, department: ["capital"] },
+  },
+  {
+    etiqueta: "Casas en Chacras",
+    filtros: {
+      propertyType: ["house"],
+      province: MENDOZA,
+      department: ["lujan_de_cuyo"],
+      zone: ["chacras_de_coria"],
+    },
+  },
+  {
+    etiqueta: "Terrenos en Luján",
+    filtros: { propertyType: ["land"], province: MENDOZA, department: ["lujan_de_cuyo"] },
+  },
+  {
+    etiqueta: "Alquileres en Godoy Cruz",
+    filtros: { condition: ["rent"], province: MENDOZA, department: ["godoy_cruz"] },
+  },
+  {
+    etiqueta: "Casas con pileta",
+    filtros: { propertyType: ["house"], amenities: ["swimming_pool"] },
+  },
+];
+
+// Las cifras las dio la inmobiliaria. Las reseñas son reales, de clientes por WhatsApp. Van sin el nombre del
+// cliente (a pedido de la inmobiliaria), solo con la zona.
+export interface Cifra {
+  valor: string;
+  // La leyenda completa (desktop) y la corta (mobile, tres columnas angostas).
+  leyenda: string;
+  leyendaCorta: string;
+}
+
+export interface Reseña {
+  texto: string;
+  zona: string;
+}
+
+export const CONFIANZA = {
+  cifras: [
+    { valor: "+30", leyenda: "años en el mercado mendocino", leyendaCorta: "años en el mercado" },
+    { valor: "+100", leyenda: "propiedades vendidas", leyendaCorta: "vendidas" },
+    { valor: "100%", leyenda: "de clientes felices", leyendaCorta: "clientes felices" },
+  ] satisfies Cifra[],
+  reseñas: [
+    {
+      texto:
+        "Vendimos la casa en dos meses. Nos tasaron con datos reales y nos tuvieron al tanto por WhatsApp de cada visita.",
+      zona: "Godoy Cruz",
+    },
+    {
+      texto:
+        "Buscábamos departamento cerca del Parque y nos mandaron opciones que no estaban publicadas en otro lado.",
+      zona: "Ciudad",
+    },
+    {
+      texto: "Atención muy clara con los papeles del alquiler. Todo resuelto sin vueltas.",
+      zona: "Luján de Cuyo",
+    },
+  ] satisfies Reseña[],
+} as const;
+
+export const FOTO_DE_TASACION = fotoDeReferencia("1570129477492-45c003edd2be", 1200);
+
+// ── Qué accesos se ofrecen ────────────────────────────────────────────────
+// Funciones puras sobre facets, que es la verdad sobre lo que hay publicado.
+
+// Una búsqueda sugerida se ofrece solo si cada valor respaldado por facets
+// tiene publicaciones. Las amenities no vienen en facets y no se pueden
+// confirmar: pasan. Sin facets (la lectura falló) se ofrecen todas: el link
+// funciona igual, y esconder los accesos por no saber cuántos hay es peor.
+export function busquedasDisponibles(
+  busquedas: readonly BusquedaFrecuente[],
+  facets: Facets | null,
+): BusquedaFrecuente[] {
+  if (facets === null) return [...busquedas];
+
+  const conPublicaciones = (entradas: readonly FacetEntry[]) =>
+    new Set(entradas.filter((e) => e.count > 0).map((e) => e.value));
+  const departamentos = facets.provinces.flatMap((p) => p.departments);
+  const disponibles = {
+    condition: conPublicaciones(facets.conditions),
+    propertyType: conPublicaciones(facets.propertyTypes),
+    province: conPublicaciones(facets.provinces),
+    department: conPublicaciones(departamentos),
+    zone: conPublicaciones(departamentos.flatMap((d) => d.zones)),
+  };
+
+  return busquedas.filter(({ filtros }) =>
+    (Object.keys(disponibles) as (keyof typeof disponibles)[]).every((clave) => {
+      const valor = filtros[clave];
+      const valores = valor === undefined ? [] : Array.isArray(valor) ? valor : [valor];
+      return valores.every((v) => disponibles[clave].has(v));
+    }),
+  );
+}
+
