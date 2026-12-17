@@ -33,3 +33,14 @@ export function urlDeTelefono(telefono: string): string {
 export function urlDeComoLlegar(direccion: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion.trim())}`;
 }
+
+// "Corredor responsable" o "Corredores responsables", según cuántos haya.
+export function rotuloDeCorredores(cantidad: number): string {
+  return cantidad === 1 ? "Corredor responsable" : "Corredores responsables";
+}
+
+// Un corredor en una línea: "Liliana Nazar · Matrícula 217".
+export function lineaDeCorredor(corredor: { nombre: string; matricula: string }): string {
+  return `${corredor.nombre} · Matrícula ${corredor.matricula}`;
+}
+

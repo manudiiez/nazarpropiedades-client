@@ -31,6 +31,7 @@ import {
   destacadosDeLaFicha,
   formatearExpensas,
   formatearPublicacion,
+  idDePropiedadDesdeParam,
   mensajeDeConsulta,
   partesDelPrecio,
   slugDePropiedad,
@@ -67,14 +68,6 @@ import {
 // contenido. En la página que tiene que indexar Google eso no es un detalle.
 type PropsDeLaRuta = PageProps<"/propiedad/[id]/[[...slug]]">;
 
-// Un id no numérico no es una propiedad que falte: es una URL que no existe, y
-// se descarta sin tocar la red.
-function idDeParam(crudo: string): number | null {
-  if (!/^\d+$/.test(crudo)) return null;
-  const id = Number(crudo);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
-}
-
 // Esta es la página que se comparte por WhatsApp y la que llega desde Google,
 // así que la metadata no es decorativa.
 //
@@ -82,7 +75,7 @@ function idDeParam(crudo: string): number | null {
 // lectura está cacheada con `use cache`, así que no son dos viajes a la API.
 export async function generateMetadata({ params }: PropsDeLaRuta): Promise<Metadata> {
   const { id: crudo } = await params;
-  const id = idDeParam(crudo);
+  const id = idDePropiedadDesdeParam(crudo);
   // Sin propiedad no hay nada que describir. El `noindex` es por las dudas: la
   // página va a devolver 404, pero con streaming el status es 200 (ver abajo).
   const sinPropiedad: Metadata = {
@@ -145,7 +138,7 @@ async function Ficha({
 
   // Un id no numérico es 404 sin tocar la red: `/propiedad/casa-linda` no es
   // una propiedad que falte, es una URL que no existe.
-  const id = idDeParam(crudo);
+  const id = idDePropiedadDesdeParam(crudo);
   if (id === null) notFound();
 
   const [resultado, catalogo] = await Promise.all([getListing(id), getCatalog()]);

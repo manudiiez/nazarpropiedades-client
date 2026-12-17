@@ -69,8 +69,21 @@ export function urlDePropiedad(listing: Listing | ListingSummary): string {
     : `${RUTA_DE_PROPIEDAD}/${listing.id}/${slug}`;
 }
 
+// El PDF de la ficha (`app/propiedad/[id]/ficha.pdf/route.ts`).
+export function urlDelPdfDePropiedad(id: number): string {
+  return `${RUTA_DE_PROPIEDAD}/${id}/ficha.pdf`;
+}
+
 // Para los links donde solo se tiene el id (los otros avisos de la misma
 // propiedad, que llegan sin tipo ni ubicación): la ficha redirige al canónico.
 export function urlDePropiedadPorId(id: number): string {
   return `${RUTA_DE_PROPIEDAD}/${id}`;
+}
+
+// El id que llega en la URL (`/propiedad/{id}/…`). Un id no numérico no es una
+// propiedad que falte: es una URL que no existe, y se descarta sin tocar la red.
+export function idDePropiedadDesdeParam(crudo: string): number | null {
+  if (!/^\d+$/.test(crudo)) return null;
+  const id = Number(crudo);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
 }

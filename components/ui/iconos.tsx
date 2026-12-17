@@ -128,6 +128,14 @@ export function IconoCompartir({ className = "size-5" }: Props) {
   );
 }
 
+export function IconoDescargar({ className = "size-4" }: Props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M8 11l4 4 4-4M12 3v12" />
+    </svg>
+  );
+}
+
 export function IconoTelefono({ className = "size-5" }: Props) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" className={className} aria-hidden="true">
