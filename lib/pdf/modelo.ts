@@ -1,5 +1,5 @@
 import type { Contacto } from "@/lib/config";
-import { whatsappLegible } from "@/lib/contacto";
+import { lineaDeCorredor, rotuloDeCorredores, whatsappLegible } from "@/lib/contacto";
 import type { Listing } from "@/lib/domain";
 import {
   agruparPorSeccion,
@@ -130,10 +130,16 @@ function lineasDeContacto(contacto: Contacto): ModeloDelPdf["contacto"] {
 
   return {
     lineas: partes.length === 0 ? [] : [partes.join(" · ")],
+    // En una sola línea, para que el pie no crezca: con dos corredores, cada
+    // uno con su matrícula entre paréntesis para que no se mezclen.
     corredor:
-      contacto.corredor === null
+      contacto.corredores.length === 0
         ? null
-        : `Corredor responsable: ${contacto.corredor.nombre} · Matrícula ${contacto.corredor.matricula}`,
+        : contacto.corredores.length === 1
+          ? `${rotuloDeCorredores(1)}: ${lineaDeCorredor(contacto.corredores[0])}`
+          : `${rotuloDeCorredores(contacto.corredores.length)}: ${contacto.corredores
+              .map((c) => `${c.nombre} (Mat. ${c.matricula})`)
+              .join(" y ")}`,
   };
 }
 

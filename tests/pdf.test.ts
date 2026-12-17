@@ -56,7 +56,7 @@ const SIN_CONTACTO: Contacto = {
   horarios: [],
   instagram: null,
   facebook: null,
-  corredor: null,
+  corredores: [],
 };
 
 const attr = (key: string, value: AttributeItem["value"], section: string | null, suffix: string | null = null): AttributeItem => ({
@@ -121,12 +121,29 @@ describe("modeloDelPdf", () => {
         whatsapp: "5492611234567",
         telefono: "(261) 423-0000",
         email: "hola@example.com",
-        corredor: { nombre: "Liliana Nazar", matricula: "217" },
+        corredores: [{ nombre: "Liliana Nazar", matricula: "217" }],
       },
       null,
     );
     expect(modelo.contacto.lineas).toEqual(["Número: +54 9 261 123-4567 · hola@example.com"]);
     expect(modelo.contacto.corredor).toBe("Corredor responsable: Liliana Nazar · Matrícula 217");
+  });
+
+  it("con dos corredores, los dos en una línea, cada uno con su matrícula", () => {
+    const modelo = modeloDelPdf(
+      ficha(),
+      {
+        ...SIN_CONTACTO,
+        corredores: [
+          { nombre: "Liliana Nazar", matricula: "217" },
+          { nombre: "María José Diez de Oñate", matricula: "300" },
+        ],
+      },
+      null,
+    );
+    expect(modelo.contacto.corredor).toBe(
+      "Corredores responsables: Liliana Nazar (Mat. 217) y María José Diez de Oñate (Mat. 300)",
+    );
   });
 
   it("sin datos de contacto, el pie no dibuja líneas vacías", () => {

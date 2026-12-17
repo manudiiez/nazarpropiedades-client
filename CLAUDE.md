@@ -286,7 +286,7 @@ Con `cacheComponents`, una ruta que bloquea esperando datos dinámicos **falla e
 | `API_URL` | URL de la API. Variable de **runtime**, no build-arg. |
 | `SITE_URL` | URL pública del sitio, para las canónicas, el Open Graph y el QR del PDF de la ficha. Runtime. Sin ella, lo que se comparte no resuelve la imagen y el PDF sale sin QR. |
 | `APP_ENV` | `production` habilita la indexación (robots + sitemap). Cualquier otro valor, o ausente, la bloquea. Mismo nombre que en la API. |
-| `CONTACTO_*`, `CORREDOR_*` | Datos de contacto del header y el footer: `CONTACTO_EMAIL`, `CONTACTO_WHATSAPP` (dígitos con código de país), `CONTACTO_TELEFONO`, `CONTACTO_DIRECCION`, `CONTACTO_HORARIOS` (separados por `\|`), `CONTACTO_INSTAGRAM`/`CONTACTO_FACEBOOK` (URL https), `CORREDOR_NOMBRE` + `CORREDOR_MATRICULA` (juntas). Runtime y opcionales: lo que falta o es inválido no se muestra. Ver `.env.example`. |
+| `CONTACTO_*`, `CORREDOR_*` | Datos de contacto del header y el footer: `CONTACTO_EMAIL`, `CONTACTO_WHATSAPP` (dígitos con código de país), `CONTACTO_TELEFONO`, `CONTACTO_DIRECCION`, `CONTACTO_HORARIOS` (separados por `\|`), `CONTACTO_INSTAGRAM`/`CONTACTO_FACEBOOK` (URL https), `CORREDOR_NOMBRE` + `CORREDOR_MATRICULA` y, opcional, `CORREDOR_2_NOMBRE` + `CORREDOR_2_MATRICULA` (cada par va junto o no se muestra; `getContacto().corredores` es la lista). Runtime y opcionales: lo que falta o es inválido no se muestra. Ver `.env.example`. |
 
 **No hay ninguna `NEXT_PUBLIC_*`.** Ningún pedido sale del browser, ni el POST del formulario (va por Server Action reenviando la IP del visitante en `X-Forwarded-For`, para que el rate limit de la API cuente por visitante). Por eso la **misma imagen `vX.Y.Z` sirve staging y producción**.
 
