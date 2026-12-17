@@ -14,6 +14,7 @@ import {
   textoDeUbicacion,
   tituloDePropiedad,
   urlDePropiedad,
+  urlDePropiedadPorId,
   type Destacado,
 } from "@/lib/format";
 
@@ -54,7 +55,10 @@ export interface ModeloDelPdf {
   // URL absoluta de la ficha para el QR y el pie. `null` sin `SITE_URL`: el
   // PDF sale sin QR antes que con un link que no lleva a ningún lado.
   urlDeLaFicha: string | null;
-  // El texto que se imprime: sin protocolo, se lee y se tipea mejor.
+  // El link que se imprime: `sitio/propiedad/{id}`, sin protocolo ni slug.
+  // La URL entera no entraba en el recuadro (es una sola "palabra" sin
+  // espacios y react-pdf no la corta) y nadie tipea un slug de 60 letras.
+  // La ficha redirige ese link al canónico; el QR sí lleva la URL completa.
   urlVisible: string | null;
   contacto: {
     lineas: string[];
@@ -83,7 +87,7 @@ export function modeloDelPdf(listing: Listing, contacto: Contacto, siteUrl: stri
     amenities: etiquetasDeAmenities(listing.amenities),
     cercaDe: formatearAtributos(listing.nearbyZones).map(({ etiqueta, valor }) => ({ etiqueta, valor })),
     urlDeLaFicha,
-    urlVisible: urlDeLaFicha === null ? null : urlDeLaFicha.replace(/^https?:\/\//, ""),
+    urlVisible: siteUrl === null ? null : `${siteUrl}${urlDePropiedadPorId(listing.id)}`.replace(/^https?:\/\//, ""),
     contacto: lineasDeContacto(contacto),
     nombreDeArchivo: nombreDeArchivo(listing),
   };
