@@ -164,6 +164,19 @@ La ficha. Es la página que indexa Google y la que se comparte, así que las dec
 - **Los nombres de las secciones los pone el front** (`lib/format/secciones.ts`), porque la API manda la clave (`dimensions`, `amenities_comfort`) y no hay endpoint que devuelva su nombre. Es la única excepción a "las etiquetas vienen de la API", y una sección desconocida se degrada con `humanize`. El orden de las secciones es el de la respuesta: la API ya ordena por prioridad.
 - Los tres bloques de atributos (`attributes`, `amenities`, `nearbyZones`) **pueden venir vacíos** si no hay strategy para ese par (tipo, condición): cada bloque decide no dibujarse. Las relacionadas van en su propio `<Suspense>` y degradan a nada.
 
+### PDF de la ficha `/propiedad/[id]/ficha.pdf`
+
+Resumen descargable de la propiedad (issue #88). Diseño: Claude Design, "PDF de la propiedad"; código en `lib/pdf/`, ruta en `app/propiedad/[id]/ficha.pdf/route.ts`, link "Descargar la ficha en PDF" al pie de `ContactoDeLaFicha`.
+
+- **Se genera en el front, no en la API**: el formateo, los nombres de sección, la regla de `showMap`, la URL canónica y el contacto viven acá. Generarlo en Python era duplicar todo eso. Si algún día el CRM necesita el mismo PDF, ahí sí conviene moverlo a la API.
+- **`@react-pdf/renderer`, no Chromium**: un archivo que se descarga igual en todos los celulares, sin sumar cientos de MB a la imagen. react-pdf no lee CSS: los tokens están copiados en `lib/pdf/tokens.ts` (si cambia `globals.css`, cambia ahí), y la tipografía son los `.woff` de Jost en `lib/pdf/fuentes/`, que se suman al trace de `standalone` con `outputFileTracingIncludes` (se leen del disco, no se importan).
+- **`modelo.ts` decide, `documento.tsx` dibuja.** El modelo es puro y usa los mismos formateadores de la ficha ("por mes", "Consultar precio", sufijos, `showMap`).
+- **Las fotos se bajan y achican en el server** (`fotos.ts`, `sharp` a 900px JPEG): react-pdf no lee WebP y con las de 1400px el PDF pesaba decenas de MB. Solo se piden URLs de R2 (`esFotoDeR2`, la misma lista que `images.remotePatterns` en `lib/imagenes-remotas.ts`), tope de 30, de a 4, con timeout. Una que falla se saltea.
+- **El caché tiene como clave la propiedad entera** (`use cache` + `cacheLife("hours")` en `generar.tsx`): cuando el CRM cambia algo, la lectura cacheada por minutos trae otros datos y el PDF se regenera solo. Sin caché tarda unos 4 s; cacheado, milisegundos.
+- **El QR lleva a `{SITE_URL}/propiedad/{id}/{slug}`**. Sin `SITE_URL` el PDF sale sin QR antes que con un link roto.
+- **Acá sí hay 404 de HTTP** (un route handler no hace streaming de una cáscara) y `X-Robots-Tag: noindex`: el PDF no compite con la ficha en Google.
+- Trampas de react-pdf que ya costaron: un `lineHeight` heredado por un `<Text render>` (el número de página) hace que no se dibuje, y un pie `fixed` anclado con `bottom` aparece arriba en las páginas que salen de partir el contenido. El pie va con `top` y alto fijo.
+
 ### Propietarios `/propietarios`
 
 Para quien quiere vender, alquilar o tasar. Diseño "Propietarios 6b Revision" (#58); componentes en `components/propietarios/`, textos en `lib/contenido/propietarios.ts`.
@@ -271,7 +284,7 @@ Con `cacheComponents`, una ruta que bloquea esperando datos dinámicos **falla e
 |---|---|
 | `DATA_SOURCE` | `api` o `mock`. Sin valor válido, la app no arranca. |
 | `API_URL` | URL de la API. Variable de **runtime**, no build-arg. |
-| `SITE_URL` | URL pública del sitio, para las canónicas y el Open Graph. Runtime. Sin ella, lo que se comparte no resuelve la imagen. |
+| `SITE_URL` | URL pública del sitio, para las canónicas, el Open Graph y el QR del PDF de la ficha. Runtime. Sin ella, lo que se comparte no resuelve la imagen y el PDF sale sin QR. |
 | `APP_ENV` | `production` habilita la indexación (robots + sitemap). Cualquier otro valor, o ausente, la bloquea. Mismo nombre que en la API. |
 | `CONTACTO_*`, `CORREDOR_*` | Datos de contacto del header y el footer: `CONTACTO_EMAIL`, `CONTACTO_WHATSAPP` (dígitos con código de país), `CONTACTO_TELEFONO`, `CONTACTO_DIRECCION`, `CONTACTO_HORARIOS` (separados por `\|`), `CONTACTO_INSTAGRAM`/`CONTACTO_FACEBOOK` (URL https), `CORREDOR_NOMBRE` + `CORREDOR_MATRICULA` (juntas). Runtime y opcionales: lo que falta o es inválido no se muestra. Ver `.env.example`. |
 
