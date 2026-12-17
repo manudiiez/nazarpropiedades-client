@@ -2,7 +2,9 @@ import Link from "next/link";
 import { ConsultaEnviada } from "@/components/consulta-enviada";
 import { FormularioDeConsulta } from "@/components/formulario-de-consulta";
 import { EnlaceDeWhatsapp } from "@/components/layout/enlace-de-whatsapp";
-import { IconoTelefono, IconoWhatsapp } from "@/components/ui/iconos";
+import { IconoDescargar, IconoTelefono, IconoWhatsapp } from "@/components/ui/iconos";
+import { LINK } from "@/components/ui/estilos";
+import { urlDelPdfDePropiedad } from "@/lib/format";
 
 // Cómo se consulta por la propiedad. Dos piezas:
 //
@@ -16,6 +18,9 @@ import { IconoTelefono, IconoWhatsapp } from "@/components/ui/iconos";
 // formulario arranca con el mensaje de visita. Funciona sin JavaScript. El
 // teléfono sale de `CONTACTO_TELEFONO` (`urlDeLlamada` es su `tel:`); sin él, no
 // hay botón de llamar.
+//
+// "Descargar la ficha en PDF" cierra el panel en todos los anchos: es un link
+// común (`download`), así que anda sin JavaScript (issue #88).
 
 export const ANCLA_DE_CONSULTA = "consulta";
 
@@ -100,6 +105,15 @@ export function ContactoDeLaFicha({
           />
         </>
       )}
+
+      <a
+        href={urlDelPdfDePropiedad(listingId)}
+        download
+        className={`${LINK} flex items-center justify-center gap-2 border-t border-line pt-4 text-ui text-ink-soft`}
+      >
+        <IconoDescargar />
+        Descargar la ficha en PDF
+      </a>
     </aside>
   );
 }
