@@ -34,7 +34,8 @@ Font.registerHyphenationCallback((palabra) => [palabra]);
 const MARGEN_X = px(56);
 const ANCHO_A4 = 595.28;
 const ALTO_A4 = 841.89;
-const ALTO_DEL_PIE = px(12) + 2 * TEXTO.micro * 1.5 + 1;
+// Dos líneas de contacto, con un poco de aire abajo.
+const ALTO_DEL_PIE = px(12) + 2 * TEXTO.micro * 1.5 + px(4);
 const ANCHO_UTIL = ANCHO_A4 - MARGEN_X * 2;
 const SEPARACION_DE_FOTOS = px(12);
 const ANCHO_DE_FOTO = (ANCHO_UTIL - SEPARACION_DE_FOTOS) / 2;
@@ -74,7 +75,7 @@ const s = StyleSheet.create({
     height: ALTO_DEL_PIE,
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-end",
+    alignItems: "flex-start",
     paddingTop: px(12),
     borderTopWidth: 1,
     borderTopColor: COLOR.line,
@@ -83,7 +84,9 @@ const s = StyleSheet.create({
   },
   // El interlineado va en las líneas y NO en el pie: heredado por el texto
   // del número de página (un `render`), react-pdf no lo dibujaba.
-  lineaDelPie: { lineHeight: 1.5 },
+  // Con su `fontSize`: el `lineHeight` sin unidad se resuelve contra el tamaño
+  // del propio texto, y heredado del pie quedaba contra el default (el doble).
+  lineaDelPie: { fontSize: TEXTO.micro, lineHeight: 1.5 },
   // Con ancho fijo: el texto de un `render` se mide antes de saber el total
   // de páginas.
   numeroDePagina: { width: px(60), textAlign: "right" },

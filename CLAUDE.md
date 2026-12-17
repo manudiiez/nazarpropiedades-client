@@ -173,9 +173,9 @@ Resumen descargable de la propiedad (issue #88). Diseño: Claude Design, "PDF de
 - **`modelo.ts` decide, `documento.tsx` dibuja.** El modelo es puro y usa los mismos formateadores de la ficha ("por mes", "Consultar precio", sufijos, `showMap`).
 - **Las fotos se bajan y achican en el server** (`fotos.ts`, `sharp` a 900px JPEG): react-pdf no lee WebP y con las de 1400px el PDF pesaba decenas de MB. Solo se piden URLs de R2 (`esFotoDeR2`, la misma lista que `images.remotePatterns` en `lib/imagenes-remotas.ts`), tope de 30, de a 4, con timeout. Una que falla se saltea.
 - **El caché tiene como clave la propiedad entera** (`use cache` + `cacheLife("hours")` en `generar.tsx`): cuando el CRM cambia algo, la lectura cacheada por minutos trae otros datos y el PDF se regenera solo. Sin caché tarda unos 4 s; cacheado, milisegundos.
-- **El QR lleva a `{SITE_URL}/propiedad/{id}/{slug}`**. Sin `SITE_URL` el PDF sale sin QR antes que con un link roto.
+- **El QR lleva a `{SITE_URL}/propiedad/{id}/{slug}`**, pero el link impreso es el corto, `sitio/propiedad/{id}` (la ficha redirige al canónico): la URL entera es una sola "palabra" que react-pdf no corta y se salía del recuadro, y nadie tipea un slug. Sin `SITE_URL` el PDF sale sin QR antes que con un link roto.
 - **Acá sí hay 404 de HTTP** (un route handler no hace streaming de una cáscara) y `X-Robots-Tag: noindex`: el PDF no compite con la ficha en Google.
-- Trampas de react-pdf que ya costaron: un `lineHeight` heredado por un `<Text render>` (el número de página) hace que no se dibuje, y un pie `fixed` anclado con `bottom` aparece arriba en las páginas que salen de partir el contenido. El pie va con `top` y alto fijo.
+- Trampas de react-pdf que ya costaron: un `lineHeight` heredado por un `<Text render>` (el número de página) hace que no se dibuje; un `lineHeight` sin unidad se resuelve contra el `fontSize` del propio `<Text>`, así que va con su `fontSize` (heredado quedaba el doble de alto); y un pie `fixed` anclado con `bottom` aparece arriba en las páginas que salen de partir el contenido. El pie va con `top` y alto fijo.
 
 ### Propietarios `/propietarios`
 

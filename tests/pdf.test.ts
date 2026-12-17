@@ -91,7 +91,8 @@ describe("modeloDelPdf", () => {
   it("con SITE_URL el QR lleva a la URL canónica de la ficha", () => {
     const modelo = modeloDelPdf(ficha(), SIN_CONTACTO, "https://nazarpropiedades.com.ar");
     expect(modelo.urlDeLaFicha).toBe("https://nazarpropiedades.com.ar/propiedad/7/casa-en-venta-en-chacras-de-coria");
-    expect(modelo.urlVisible).toBe("nazarpropiedades.com.ar/propiedad/7/casa-en-venta-en-chacras-de-coria");
+    // Impreso va el link corto: la ficha lo redirige al canónico.
+    expect(modelo.urlVisible).toBe("nazarpropiedades.com.ar/propiedad/7");
   });
 
   it("el tipo y la operación van primero en las características generales", () => {
