@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BotonGuardarPropiedad } from "@/components/guardados/boton-favorito";
-import { IconoAnterior } from "@/components/ui/iconos";
+import { IconoAnterior, IconoDescargar } from "@/components/ui/iconos";
+import { urlDelPdfDePropiedad } from "@/lib/format";
 import { BotonCompartir } from "./boton-compartir";
 import { VolverAResultados } from "./volver-a-resultados";
 
@@ -11,7 +12,11 @@ import { VolverAResultados } from "./volver-a-resultados";
 //   diseño. El menú del sitio no está: en la ficha, lo que se hace es volver a
 //   la lista o consultar (la barra de abajo).
 // - Desktop: el header del sitio (lo pone la página) y, debajo, esta barra con
-//   "Volver a resultados", la ubicación y compartir / guardar.
+//   "Volver a resultados", la ubicación y PDF / compartir / guardar.
+//
+// El PDF de la ficha (issue #88) va junto a compartir y guardar, que es donde
+// se busca "llevarse" la propiedad. Es un link con `download`: anda sin
+// JavaScript.
 
 type Props = { id: number; titulo: string; volverA: string };
 
@@ -27,6 +32,9 @@ export function EncabezadoDeFichaMobile({ id, titulo, volverA }: Props) {
         <Image src="/nazar-logo.png" alt="" width={900} height={277} priority className="h-7.5 w-auto" />
       </Link>
       <div className="flex">
+        <a href={urlDelPdfDePropiedad(id)} download aria-label="Descargar la ficha en PDF" className={ICONO}>
+          <IconoDescargar className="size-5" />
+        </a>
         <BotonCompartir titulo={titulo} className={ICONO} />
         <BotonGuardarPropiedad id={id} titulo={titulo} className={ICONO} />
       </div>
@@ -48,6 +56,10 @@ export function BarraDeFicha({ id, titulo, volverA, migas }: Props & { migas: st
         {migas.length === 0 ? null : <p className="truncate text-ink-soft">{migas.join(" · ")}</p>}
       </div>
       <div className="flex flex-none gap-2">
+        <a href={urlDelPdfDePropiedad(id)} download className={CON_TEXTO}>
+          <IconoDescargar />
+          Descargar PDF
+        </a>
         <BotonCompartir titulo={titulo} conTexto className={CON_TEXTO} />
         <BotonGuardarPropiedad id={id} titulo={titulo} conTexto className={CON_TEXTO} />
       </div>

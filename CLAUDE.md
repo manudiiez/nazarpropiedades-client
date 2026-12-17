@@ -166,7 +166,7 @@ La ficha. Es la página que indexa Google y la que se comparte, así que las dec
 
 ### PDF de la ficha `/propiedad/[id]/ficha.pdf`
 
-Resumen descargable de la propiedad (issue #88). Diseño: Claude Design, "PDF de la propiedad"; código en `lib/pdf/`, ruta en `app/propiedad/[id]/ficha.pdf/route.ts`, link "Descargar la ficha en PDF" al pie de `ContactoDeLaFicha`.
+Resumen descargable de la propiedad (issue #88). Diseño: Claude Design, "PDF de la propiedad"; código en `lib/pdf/`, ruta en `app/propiedad/[id]/ficha.pdf/route.ts`, botón "Descargar PDF" junto a Compartir y Guardar (`BarraDeFicha` en desktop, ícono en `EncabezadoDeFichaMobile`).
 
 - **Se genera en el front, no en la API**: el formateo, los nombres de sección, la regla de `showMap`, la URL canónica y el contacto viven acá. Generarlo en Python era duplicar todo eso. Si algún día el CRM necesita el mismo PDF, ahí sí conviene moverlo a la API.
 - **`@react-pdf/renderer`, no Chromium**: un archivo que se descarga igual en todos los celulares, sin sumar cientos de MB a la imagen. react-pdf no lee CSS: los tokens están copiados en `lib/pdf/tokens.ts` (si cambia `globals.css`, cambia ahí), y la tipografía son los `.woff` de Jost en `lib/pdf/fuentes/`, que se suman al trace de `standalone` con `outputFileTracingIncludes` (se leen del disco, no se importan).
