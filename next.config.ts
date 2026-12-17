@@ -1,8 +1,14 @@
 import type { NextConfig } from "next";
+import { ENTORNOS_DE_FOTOS, HOST_DE_FOTOS } from "./lib/imagenes-remotas";
 
 const nextConfig: NextConfig = {
   // Build autocontenido para la imagen Docker (ver Dockerfile).
   output: "standalone",
+  // La tipografía del PDF de la ficha se lee del disco en runtime; el trace de
+  // `standalone` no la ve sola (no es un import) y en la imagen faltaría.
+  outputFileTracingIncludes: {
+    "/propiedad/\\[id\\]/ficha.pdf": ["./lib/pdf/fuentes/*.woff"],
+  },
   experimental: {
     agentFeedback: true,
   },
@@ -21,9 +27,9 @@ const nextConfig: NextConfig = {
     // Ojo: esto se evalúa en build, no en runtime. Si algún día el bucket
     // cambia por entorno, la misma imagen Docker deja de servir para los dos y
     // hay que resolverlo con un dominio custom único.
-    remotePatterns: ["production", "development", "local"].map((entorno) => ({
+    remotePatterns: ENTORNOS_DE_FOTOS.map((entorno) => ({
       protocol: "https" as const,
-      hostname: "pub-e1d8737c1ea34b73bd2fa3a6728b0423.r2.dev",
+      hostname: HOST_DE_FOTOS,
       port: "",
       // `{env}/properties/{propiedadId}/{uuid}_1400w_display.webp`, y las
       // variantes `_400w_thumb.webp` y `_1200w_wm.jpg`.

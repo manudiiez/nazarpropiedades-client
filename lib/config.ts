@@ -158,7 +158,14 @@ export interface Contacto {
   horarios: string[];
   instagram: string | null;
   facebook: string | null;
-  corredor: { nombre: string; matricula: string } | null;
+  // Los corredores responsables, en orden (hoy hasta dos). Cada uno va
+  // completo (nombre y matrícula) o no va: vacío, no se muestra ninguno.
+  corredores: Corredor[];
+}
+
+export interface Corredor {
+  nombre: string;
+  matricula: string;
 }
 
 export const VARIABLES_DE_CONTACTO = {
@@ -171,6 +178,8 @@ export const VARIABLES_DE_CONTACTO = {
   facebook: "CONTACTO_FACEBOOK",
   corredorNombre: "CORREDOR_NOMBRE",
   corredorMatricula: "CORREDOR_MATRICULA",
+  corredor2Nombre: "CORREDOR_2_NOMBRE",
+  corredor2Matricula: "CORREDOR_2_MATRICULA",
 } as const;
 
 type Entorno = Record<string, string | undefined>;
@@ -223,13 +232,21 @@ export function parseContacto(
     .map((horario) => horario.trim())
     .filter((horario) => horario !== "");
 
-  // El corredor responsable va completo o no va: un nombre sin matrícula no
-  // cumple con lo que exige mostrar el colegio.
-  const nombre = texto(V.corredorNombre);
-  const matricula = texto(V.corredorMatricula);
-  if ((nombre === null) !== (matricula === null)) {
-    avisar(`${V.corredorNombre} y ${V.corredorMatricula} van juntas: falta una y no se muestra ninguna`);
-  }
+  // Cada corredor responsable va completo o no va: un nombre sin matrícula no
+  // cumple con lo que exige mostrar el colegio. Son independientes: falta el
+  // segundo y el primero se muestra igual.
+  const corredor = (claveNombre: string, claveMatricula: string): Corredor | null => {
+    const nombre = texto(claveNombre);
+    const matricula = texto(claveMatricula);
+    if ((nombre === null) !== (matricula === null)) {
+      avisar(`${claveNombre} y ${claveMatricula} van juntas: falta una y no se muestra ninguna`);
+    }
+    return nombre !== null && matricula !== null ? { nombre, matricula } : null;
+  };
+  const corredores = [
+    corredor(V.corredorNombre, V.corredorMatricula),
+    corredor(V.corredor2Nombre, V.corredor2Matricula),
+  ].filter((c): c is Corredor => c !== null);
 
   return {
     email: emailValido,
@@ -239,7 +256,7 @@ export function parseContacto(
     horarios,
     instagram: red(V.instagram),
     facebook: red(V.facebook),
-    corredor: nombre !== null && matricula !== null ? { nombre, matricula } : null,
+    corredores,
   };
 }
 

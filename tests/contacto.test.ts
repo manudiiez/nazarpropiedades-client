@@ -12,6 +12,8 @@ const completo = {
   [V.facebook]: "https://facebook.com/ejemplo",
   [V.corredorNombre]: "Nombre Apellido",
   [V.corredorMatricula]: "Mat. CPCI Mendoza N° 1234",
+  [V.corredor2Nombre]: "Otra Persona",
+  [V.corredor2Matricula]: "300",
 };
 
 describe("datos de contacto desde el entorno", () => {
@@ -24,7 +26,7 @@ describe("datos de contacto desde el entorno", () => {
       horarios: [],
       instagram: null,
       facebook: null,
-      corredor: null,
+      corredores: [],
     });
   });
 
@@ -33,7 +35,10 @@ describe("datos de contacto desde el entorno", () => {
     expect(contacto.email).toBe("hola@ejemplo.com.ar");
     expect(contacto.whatsapp).toBe("5492611234567");
     expect(contacto.horarios).toEqual(["Lun a vie 9 a 18 h", "Sáb 9:30 a 13 h"]);
-    expect(contacto.corredor).toEqual({ nombre: "Nombre Apellido", matricula: "Mat. CPCI Mendoza N° 1234" });
+    expect(contacto.corredores).toEqual([
+      { nombre: "Nombre Apellido", matricula: "Mat. CPCI Mendoza N° 1234" },
+      { nombre: "Otra Persona", matricula: "300" },
+    ]);
   });
 
   it("vacío o solo espacios es lo mismo que ausente", () => {
@@ -73,8 +78,21 @@ describe("datos de contacto desde el entorno", () => {
   it("el corredor va completo o no va", () => {
     const avisos: string[] = [];
     const contacto = parseContacto({ [V.corredorNombre]: "Nombre Apellido" }, (m) => avisos.push(m));
-    expect(contacto.corredor).toBeNull();
+    expect(contacto.corredores).toEqual([]);
     expect(avisos.join()).toMatch(V.corredorMatricula);
+  });
+
+  it("el segundo corredor es opcional e independiente del primero", () => {
+    const solo2 = parseContacto({ [V.corredor2Nombre]: "Otra Persona", [V.corredor2Matricula]: "300" });
+    expect(solo2.corredores).toEqual([{ nombre: "Otra Persona", matricula: "300" }]);
+
+    const avisos: string[] = [];
+    const incompleto = parseContacto(
+      { [V.corredorNombre]: "Nombre Apellido", [V.corredorMatricula]: "217", [V.corredor2Nombre]: "Otra Persona" },
+      (m) => avisos.push(m),
+    );
+    expect(incompleto.corredores).toEqual([{ nombre: "Nombre Apellido", matricula: "217" }]);
+    expect(avisos.join()).toMatch(V.corredor2Matricula);
   });
 });
 
