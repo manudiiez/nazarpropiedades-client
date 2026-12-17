@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -5,7 +6,7 @@ import { BOTON } from "@/components/ui/estilos";
 import { IconoInstagram, IconoWhatsapp } from "@/components/ui/iconos";
 import { getContacto } from "@/lib/config";
 import { urlDelListado } from "@/lib/filters";
-import { urlDeWhatsapp, whatsappLegible } from "@/lib/contacto";
+import { lineaDeCorredor, rotuloDeCorredores, urlDeWhatsapp, whatsappLegible } from "@/lib/contacto";
 import { NOMBRE_DEL_SITIO } from "@/lib/seo";
 
 // El footer del sitio. Una columna en mobile (con aire abajo para que el botón
@@ -32,7 +33,7 @@ const NAVEGACION: readonly { etiqueta: string; href: string }[] = [
 
 export async function Pie() {
   await connection();
-  const { horarios, whatsapp, telefono, email, instagram, facebook, corredor } = getContacto();
+  const { horarios, whatsapp, telefono, email, instagram, facebook, corredores } = getContacto();
 
   // Fijo y no `new Date().getFullYear()`: aunque el footer es por request, el
   // año cambia una vez por año y no justifica leer el reloj en el render.
@@ -67,11 +68,15 @@ export async function Pie() {
               height={277}
               className="h-9.5 w-auto self-start lg:h-10.5"
             />
-            {corredor === null ? null : (
+            {corredores.length === 0 ? null : (
               <p className="hidden text-ink-soft lg:block">
-                Corredor responsable: {corredor.nombre}
-                <br />
-                Matrícula: {corredor.matricula}
+                {rotuloDeCorredores(corredores.length)}:
+                {corredores.map((corredor) => (
+                  <Fragment key={corredor.nombre}>
+                    <br />
+                    {lineaDeCorredor(corredor)}
+                  </Fragment>
+                ))}
               </p>
             )}
           </div>
@@ -138,9 +143,15 @@ export async function Pie() {
           )}
         </div>
 
-        {corredor === null ? null : (
+        {corredores.length === 0 ? null : (
           <p className="text-caption text-muted lg:hidden">
-            Corredor responsable: {corredor.nombre} · Matrícula: {corredor.matricula}
+            {rotuloDeCorredores(corredores.length)}:
+            {corredores.map((corredor) => (
+              <Fragment key={corredor.nombre}>
+                <br />
+                {lineaDeCorredor(corredor)}
+              </Fragment>
+            ))}
           </p>
         )}
 
